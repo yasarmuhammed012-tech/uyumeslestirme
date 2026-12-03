@@ -41,6 +41,11 @@ public static class VeritabaniHazirlayici
             gunluk.LogWarning("Önceki açılıştan kalan migration kilidi silindi ({Sayi} satır).", silinen);
 
         db.Database.Migrate();
+
+        // Istekler ve arka plandaki bildirim gondericisi ayni anda okuyup yazdigi icin WAL kipi (bkz. SqliteKipi).
+        var kip = SqliteKipi.WalAc(db);
+        if (kip is not ("wal" or "memory"))
+            gunluk.LogWarning("SQLite WAL kipine geçilemedi (kip: {Kip}); eşzamanlı okuma ve yazmada 'database is locked' görülebilir.", kip);
         VeriTohumlayici.SorulariTohumla(db);
 
         // Kuyruk bellekte tutulur; sunucu kapanirken gonderilmeyi bekleyen bildirimler basarisiz sayilir.
