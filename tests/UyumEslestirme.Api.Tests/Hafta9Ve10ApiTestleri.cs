@@ -94,9 +94,9 @@ public sealed class Hafta9Ve10ApiTestleri(Hafta9Fikstur f) : IClassFixture<Hafta
         return (a, b, bId);
     }
 
-    // Arka plandaki gonderici bitene kadar bekler; sonuclaninca hemen doner. Sure, paylasimli CI makinesinin
-    // yavas anlarina gore genis tutuldu (onceki 50 x 100 ms sinir GitHub Actions'ta bir kez yetmedi).
-    // Bildirim gercekten "Bekliyor"da takili kalirsa test yine kalir ve son durumu yazar.
+    // Arka plandaki gonderici bitene kadar bekler; sonuclaninca hemen doner. "Bekliyor"da takili kalirsa
+    // son durumu ve sunucu gunlugunu yazar (bu sayede SQLite "database is locked" hatasi bulundu,
+    // bkz. SqliteEsZamanlilikTestleri).
     private async Task<BildirimOzeti> Sonuclanana(Istemci i, BildirimTuru tur)
     {
         var sure = System.Diagnostics.Stopwatch.StartNew();
