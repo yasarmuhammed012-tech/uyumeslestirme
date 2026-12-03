@@ -20,6 +20,10 @@ Sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kuralına
 - `BildirimTercihleri` sözleşmesine `IlanBildirimi` alanı varsayılan değerle eklendi; alanı göndermeyen eski istemcilerde tercih açık kalır.
 - Örnek ilanlara oda tipi atandı.
 
+### Düzeltildi
+
+- Canlı sunucu açılışta takılıyordu (HTTP 500.37). Önceki süreç kesildiği için `__EFMigrationsLock` tablosunda kilit kalmıştı; artık açılışta `Migrate` çağrısından önce temizleniyor.
+
 ## [0.2.0] - 2026-11-26
 
 9. ve 10. haftaların modülleri. Web arayüzü artık sunucuya ve gerçek veritabanına bağlı.
