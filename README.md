@@ -6,7 +6,7 @@
 
 **Tarayıcıda dene (demo):** https://yasarmuhammed012-tech.github.io/uyumeslestirme/
 
-**Güncel sürüm:** `v0.3.0` ([değişiklikler](CHANGELOG.md))
+**Güncel sürüm:** `v0.3.1` ([değişiklikler](CHANGELOG.md))
 
 ## Teknoloji
 
@@ -116,4 +116,4 @@ docs/                       ER diyagramı, mimari ve haftalık notlar
 - [x] Hafta 8: Ara sürüm `v0.1.0`, uçtan uca entegrasyon testleri, demo senaryosu
 - [x] Hafta 9: Bildirim entegrasyonu (ntfy), mesajlaşma, web arayüzünün sunucu ve veritabanına bağlanması
 - [x] Hafta 10: Açıklamalı uyum önerisi (skor + Claude, çıktı doğrulama), sürüm `v0.2.0`
-- [x] Hafta 11: İlan (oda/ev) modülü: oluşturma, düzenleme, kapatma, arama/filtre, başvuru ve yanıt akışı, sürüm `v0.3.0`
+- [x] Hafta 11: İlan (oda/ev) modülü: oluşturma, düzenleme, kapatma, arama/filtre, başvuru ve yanıt akışı, sürüm `v0.3.0` (açılış düzeltmesi `v0.3.1`)

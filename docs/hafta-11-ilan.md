@@ -181,10 +181,10 @@ Aynı `SaveChanges` içinde ilan `Aktif = false`, bekleyen başvurular `IlanKapa
 1. `v0.3.0`, MonsterASP.NET panelinden `main` dalı derlenerek yayınlandı.
 2. Site açılmadı: **HTTP 500.37** (uygulama zamanında başlayamadı).
 3. Barındırmadaki stdout günlüğünde EF Core'un `__EFMigrationsLock` tablosuna sürekli `INSERT OR IGNORE` denediği görüldü. Önceki süreç migration sırasında kesildiği için kilit satırı kalmıştı; `Migrate()` kilidi alamayıp bekliyordu.
-4. Düzeltme ([`MigrationKilidi.cs`](../src/UyumEslestirme.Data/MigrationKilidi.cs), commit `5abe195`): `VeritabaniHazirlayici` açılışta, `Migrate()` çağrısından hemen önce bu tablodaki eski kilit satırını siler. SQLite'ı tek sunucu süreci kullandığı için o anda kilidi tutan başka bir süreç olamaz, bu yüzden silmek güvenlidir. `MigrationKilidiTestleri` kalan kilitle `Migrate()`'in takıldığını ve temizlikten sonra tamamlandığını sınar.
-5. Testler GitHub Actions'ta geçti (211/211), site yeniden yayınlandı.
+4. Düzeltme ([`MigrationKilidi.cs`](../src/UyumEslestirme.Data/MigrationKilidi.cs), commit `5abe195`, sürüm `v0.3.1`): `VeritabaniHazirlayici` açılışta, `Migrate()` çağrısından hemen önce bu tablodaki eski kilit satırını siler. SQLite'ı tek sunucu süreci kullandığı için o anda kilidi tutan başka bir süreç olamaz, bu yüzden silmek güvenlidir. `MigrationKilidiTestleri` kalan kilitle `Migrate()`'in takıldığını ve temizlikten sonra tamamlandığını sınar.
+5. Testler GitHub Actions'ta geçti (211/211), düzeltme `v0.3.1` olarak yeniden yayınlandı.
 
-**Sonuç:** https://uyumeslestirme.runasp.net/api/saglik adresi `"surum": "v0.3.0"` döndürüyor.
+**Sonuç:** https://uyumeslestirme.runasp.net/api/saglik adresi `"surum": "v0.3.1"` döndürüyor.
 
 ## Bilinen sınırlar
 
