@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Data.Sqlite;
 using UyumEslestirme.Business;
 
@@ -35,7 +37,11 @@ public sealed class ApiFabrikasi(string? dbDosyasi = null) : WebApplicationFacto
         builder.UseSetting("HizSiniri:DakikadaOneri", "100000");
         builder.UseSetting("ANTHROPIC_API_KEY", "");
         builder.ConfigureTestServices(s => SahteServisler?.Invoke(s));
+        builder.ConfigureLogging(l => l.AddProvider(new ListeGunlukSaglayici(Gunluk)));
     }
+
+    // Sunucunun uyari ve hata gunlukleri: arka plandaki islerin (bildirim gondericisi) hatalari testte gorunsun.
+    public ConcurrentQueue<string> Gunluk { get; } = new();
 
     // Harici servisler (ntfy, Claude) yerine sahteleri koymak icin.
     public Action<IServiceCollection>? SahteServisler { get; init; }
@@ -100,5 +106,28 @@ public sealed class Istemci(HttpClient http)
     {
         Assert.Equal(beklenen, y.StatusCode);
         return (await y.Content.ReadFromJsonAsync<HataYaniti>())!.Mesaj;
+    }
+}
+
+// Uyari ve ustu gunluk kayitlarini listeye yazar (dotnet test ciktisinda sunucu gunlugu gorunmez).
+public sealed class ListeGunlukSaglayici(ConcurrentQueue<string> liste) : ILoggerProvider
+{
+    public ILogger CreateLogger(string kategori) => new Kaydedici(kategori, liste);
+
+    public void Dispose()
+    {
+    }
+
+    private sealed class Kaydedici(string kategori, ConcurrentQueue<string> liste) : ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel seviye) => seviye >= LogLevel.Warning;
+
+        public void Log<TState>(LogLevel seviye, EventId olay, TState durum, Exception? hata, Func<TState, Exception?, string> bicim)
+        {
+            if (IsEnabled(seviye))
+                liste.Enqueue($"{DateTime.UtcNow:HH:mm:ss.fff} {seviye} {kategori}: {bicim(durum, hata)}{(hata is null ? "" : $" | {hata.GetType().Name}: {hata.Message}")}");
+        }
     }
 }

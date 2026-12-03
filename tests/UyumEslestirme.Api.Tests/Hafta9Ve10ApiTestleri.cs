@@ -97,7 +97,7 @@ public sealed class Hafta9Ve10ApiTestleri(Hafta9Fikstur f) : IClassFixture<Hafta
     // Arka plandaki gonderici bitene kadar bekler; sonuclaninca hemen doner. Sure, paylasimli CI makinesinin
     // yavas anlarina gore genis tutuldu (onceki 50 x 100 ms sinir GitHub Actions'ta bir kez yetmedi).
     // Bildirim gercekten "Bekliyor"da takili kalirsa test yine kalir ve son durumu yazar.
-    private static async Task<BildirimOzeti> Sonuclanana(Istemci i, BildirimTuru tur)
+    private async Task<BildirimOzeti> Sonuclanana(Istemci i, BildirimTuru tur)
     {
         var sure = System.Diagnostics.Stopwatch.StartNew();
         BildirimOzeti? son = null;
@@ -108,7 +108,9 @@ public sealed class Hafta9Ve10ApiTestleri(Hafta9Fikstur f) : IClassFixture<Hafta
                 return son;
             await Task.Delay(100);
         }
-        throw new TimeoutException($"Bildirim {sure.Elapsed.TotalSeconds:0} sn içinde sonuçlanmadı. Son durum: {son?.HariciDurum.ToString() ?? "bildirim yok"}.");
+        throw new TimeoutException($"Bildirim {sure.Elapsed.TotalSeconds:0} sn içinde sonuçlanmadı. Son durum: {son?.HariciDurum.ToString() ?? "bildirim yok"} (id {son?.Id})."
+            + $" Sahte kanala ulaşan: [{string.Join(", ", f.Kanal.Gonderilenler.Select(x => x.BildirimId))}]."
+            + $" Sunucu günlüğü:{Environment.NewLine}{string.Join(Environment.NewLine, _api.Gunluk)}");
     }
 
     [Fact]
