@@ -206,6 +206,8 @@ public sealed class IlanTestleri : IDisposable
         AramaVerisi();
         Assert.Equal(["İstanbul tek oda"], Ara(new IlanAramasi(Sehir: "istanbul")));
         Assert.Equal(["İstanbul tek oda"], Ara(new IlanAramasi(Sehir: " İSTANBUL ")));
+        // Turkce olmayan klavyeyle yazilan buyuk I de eslesir.
+        Assert.Equal(["İstanbul tek oda"], Ara(new IlanAramasi(Sehir: "ISTANBUL")));
         Assert.Equal(["Bingöl paylaşımlı", "Bingöl stüdyo"], Ara(new IlanAramasi(Sehir: "BİNGÖL")));
         Assert.Empty(Ara(new IlanAramasi(Sehir: "Ankara")));
     }
@@ -249,9 +251,10 @@ public sealed class IlanTestleri : IDisposable
 
     [Theory]
     [InlineData("İzmir", "izmir")]
-    [InlineData("IĞDIR", "ığdır")]
+    [InlineData("IĞDIR", "iğdir")]
+    [InlineData("Iğdır", "iğdir")]
     [InlineData("  Bingöl ", "bingöl")]
-    public void Sehir_anahtari_Turkce_harfleri_dogru_kucultur(string sehir, string beklenen) =>
+    public void Sehir_anahtari_I_harflerini_birlestirip_kucultur(string sehir, string beklenen) =>
         Assert.Equal(beklenen, IlanServisi.SehirAnahtari(sehir));
 
     [Theory]

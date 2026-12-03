@@ -79,7 +79,7 @@ Kuralların hepsi `IlanServisi` içindedir. Arayüzdeki gizleme (örneğin kendi
 
 | Ölçüt | Davranış |
 | --- | --- |
-| Şehir | Büyük/küçük harfe ve Türkçe I/İ farkına duyarsız: "BİNGÖL", "bingöl" ve " Bingöl " aynı. Karşılaştırma kültürden bağımsız yazıldı (`SehirAnahtari`), çünkü tarayıcıdaki Blazor sürümünde Türkçe kültür verisi bulunmayabilir. |
+| Şehir | Büyük/küçük harfe ve I/ı/İ/i farkına duyarsız: "BİNGÖL", "BINGÖL", "bingöl" ve " Bingöl " aynı. Türkçe olmayan klavyeyle "ISTANBUL" yazan da bulur. Karşılaştırma kültürden bağımsız yazıldı (`SehirAnahtari`), çünkü tarayıcıdaki Blazor sürümünde Türkçe kültür verisi bulunmayabilir. |
 | Kira aralığı | En az / en fazla, sınırlar dahil. En az > en fazla veya negatif değer 400. |
 | Oda tipi | Tek kişilik oda, paylaşımlı oda, stüdyo (1+0), ev/daire. |
 | Sonuç | Yalnızca açık ilanlar, yeniden eskiye, en fazla 100. Kendi ilanların "Sizin ilanınız" olarak görünür; başvurduğun ilanda başvurunun durumu yazar. |
@@ -146,7 +146,7 @@ Menüde iki sayfa yalnızca öğrencilere görünür; yönetici için asıl enge
 
 | Dosya | Ne sınar |
 | --- | --- |
-| `IlanTestleri.cs` (46 test) | Oluşturma ve 10 geçersiz girdi, 5 açık ilan sınırı, yönetici/girişsiz engeli, sahiplik (düzenle/kapat/başvuruları gör), kapalı ilan kuralları, kapatınca başvuruların sonuçlanması, şehir (Türkçe harf), kira aralığı, oda tipi ve birleşik filtre, geçersiz arama, kendi ilanına/kapalı ilana/ikinci kez başvuru, profil ve mesaj sınırı, bekleyen başvuru sınırı, yalnızca sahibin yanıtlaması, yalnızca başvuranın geri çekmesi, e-postanın yalnızca kabulde görünmesi, bildirim tetikleyicileri ve tercih, benzersiz indeks, cascade silme |
+| `IlanTestleri.cs` (47 test) | Oluşturma ve 10 geçersiz girdi, 5 açık ilan sınırı, yönetici/girişsiz engeli, sahiplik (düzenle/kapat/başvuruları gör), kapalı ilan kuralları, kapatınca başvuruların sonuçlanması, şehir (Türkçe harf), kira aralığı, oda tipi ve birleşik filtre, geçersiz arama, kendi ilanına/kapalı ilana/ikinci kez başvuru, profil ve mesaj sınırı, bekleyen başvuru sınırı, yalnızca sahibin yanıtlaması, yalnızca başvuranın geri çekmesi, e-postanın yalnızca kabulde görünmesi, bildirim tetikleyicileri ve tercih, benzersiz indeks, cascade silme |
 | `UctanUcaTestleri.cs` | İlan ver → ara → iki başvuru → kabul → kapat; SQLite ve bellek içi veritabanında |
 | `Hafta11ApiTestleri.cs` (6 test) | HTTP akışı, 201/400/401/403 durum kodları, sorgu parametreleri (ondalık, enum adı/sayısı), eski istemcinin tercih isteği |
 
@@ -165,7 +165,7 @@ Silseydim kullanıcı başvur–geri çek–başvur döngüsüyle ilan sahibine 
 Aynı `SaveChanges` içinde ilan `Aktif = false`, bekleyen başvurular `IlanKapandi` olur; yarıda kalırsa hiçbiri değişmez. Sonra her başvurana bildirim gider. Kabul edilmiş başvurular değişmez.
 
 **5. Şehir aramasında neden kendi karşılaştırma fonksiyonunu yazdın?**
-`ToLower()` kültüre bağlıdır: Türkçe kültürde "I" → "ı", diğerlerinde "I" → "i" olur. Tarayıcıdaki sürümde Türkçe kültür olmayabilir. `SehirAnahtari` "I" → "ı" ve "İ" → "i" dönüşümünü elle yapar, böylece her ortamda "BİNGÖL" = "bingöl" olur.
+`ToLower()` kültüre bağlıdır: Türkçe kültürde "I" → "ı", diğerlerinde "I" → "i" olur; tarayıcıdaki sürümde Türkçe kültür olmayabilir. Ayrıca kullanıcı Türkçe olmayan klavyeyle "ISTANBUL" yazabilir. `SehirAnahtari` I, ı, İ ve i harflerini aynı harf sayar, gerisini kültürden bağımsız küçültür; böylece her ortamda "BİNGÖL" = "BINGÖL" = "bingöl" olur. Yalnızca bu harfle ayrılan iki il adı olmadığı için yanlış eşleşme oluşmaz. İlk denemede I → ı yapan sıkı kural, testte büyük harfe çevrilmiş "ŞEHIR" aramasını kaçırınca bu karara varıldı.
 
 ## Demo (yaklaşık 3 dakika)
 

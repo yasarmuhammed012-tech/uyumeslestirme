@@ -238,13 +238,13 @@ public sealed class IlanServisi(
             b?.Durum == BasvuruDurumu.Kabul ? i.Sahip?.Eposta : null);
     }
 
-    // "İstanbul", "istanbul", " ISTANBUL " ayni sehir sayilir. Turkce I/i donusumu kulturden bagimsiz
-    // yapilir: tarayicidaki (Blazor) surumde Turkce kultur verisi bulunmayabilir.
+    // "İstanbul", "istanbul", " ISTANBUL " ayni sehir sayilir. I, ı, İ ve i ayni harf kabul edilir:
+    // Turkce olmayan klavyeyle "ISTANBUL" yazan da bulur; yalnizca bu harfle ayrilan iki il adi yoktur.
+    // Donusum kulturden bagimsizdir: tarayicidaki (Blazor) surumde Turkce kultur verisi bulunmayabilir.
     public static string SehirAnahtari(string sehir) =>
         string.Concat(sehir.Trim().Select(c => c switch
         {
-            'I' => 'ı',
-            'İ' => 'i',
+            'I' or 'ı' or 'İ' => 'i',
             _ => char.ToLowerInvariant(c),
         }));
 

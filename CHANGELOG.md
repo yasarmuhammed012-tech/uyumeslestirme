@@ -13,7 +13,7 @@ Sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kuralına
 - **İş kuralları:** Kendi ilanına ve kapalı ilana başvuru yok, aynı ilana tek başvuru (benzersiz indeksle de güvence altında), yalnızca sahibi düzenler/kapatır/yanıtlar, en fazla 5 açık ilan ve 10 yanıt bekleyen başvuru, kira ve metin doğrulaması.
 - **Bildirimler:** Başvuru gelince ilan sahibine, yanıtlanınca ve ilan kapanınca başvurana bildirim. Yeni tercih: "İlan başvurusu ve başvuru yanıtında bildir".
 - **Veritabanı:** Migration `Hafta11Ilan`: `Ilan.OdaTipi`, `Ilan.GuncellemeTarihi`, `IlanBasvurulari` tablosu, `BildirimTercihleri.IlanBildirimi`.
-- **Testler:** 46 iş kuralı testi, iki veritabanında uçtan uca ilan akışı, 6 API testi.
+- **Testler:** 47 iş kuralı testi, iki veritabanında uçtan uca ilan akışı, 6 API testi.
 
 ### Değişti
 
