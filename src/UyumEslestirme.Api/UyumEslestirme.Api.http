@@ -64,3 +64,57 @@ Content-Type: application/json
 ### ---- Hafta 10: aciklamali uyum onerisi ----
 GET {{api}}/oneriler
 Authorization: Bearer {{token}}
+
+### ---- Hafta 11: ilanlar (oda/ev) ----
+# Arama: tum parametreler istege bagli. Ondalik nokta ile; odaTipi 0-3 veya adi (TekKisilikOda, PaylasimliOda, Studyo, TumEv).
+GET {{api}}/ilanlar?sehir=Bingöl&enAzKira=2000&enFazlaKira=4000&odaTipi=0
+Authorization: Bearer {{token}}
+
+###
+GET {{api}}/ilanlar/sehirler
+Authorization: Bearer {{token}}
+
+### Yeni ilan (201 + { "id": ... })
+POST {{api}}/ilanlar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "baslik": "Kampüse yakın evde oda", "aciklama": "Eşyalı, faturalar dahil, sessiz bir ev arkadaşı arıyorum.", "sehir": "Bingöl", "aylikKira": 3000, "odaTipi": 0 }
+
+### Kendi ilanlarim (kapalilar dahil, bekleyen basvuru sayisiyla)
+GET {{api}}/ilanlar/benim
+Authorization: Bearer {{token}}
+
+### Duzenle / kapat (yalnizca sahibi; baskasi 403 alir)
+PUT {{api}}/ilanlar/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "baslik": "Kampüse yakın evde oda (fiyat düştü)", "aciklama": "Eşyalı, faturalar dahil, sessiz bir ev arkadaşı arıyorum.", "sehir": "Bingöl", "aylikKira": 2750, "odaTipi": 0 }
+
+###
+POST {{api}}/ilanlar/1/kapat
+Authorization: Bearer {{token}}
+
+### Basvuru (kendi ilanina, kapali ilana ve ikinci kez basvurulamaz: 400)
+POST {{api}}/ilanlar/2/basvurular
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "mesaj": "Merhaba, bilgisayar programcılığı öğrencisiyim." }
+
+### Gelen (ilanlarima) ve giden (benim) basvurular
+GET {{api}}/basvurular
+Authorization: Bearer {{token}}
+
+### Ilan sahibi yanitlar; basvuran geri ceker
+POST {{api}}/basvurular/1/kabul
+Authorization: Bearer {{token}}
+
+###
+POST {{api}}/basvurular/1/red
+Authorization: Bearer {{token}}
+
+###
+DELETE {{api}}/basvurular/1
+Authorization: Bearer {{token}}

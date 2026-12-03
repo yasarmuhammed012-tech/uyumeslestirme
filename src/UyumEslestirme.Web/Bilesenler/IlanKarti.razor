@@ -1,0 +1,32 @@
+@* Ilanlar ve Ilanlarim sayfalarinda kullanilan ilan karti. *@
+<article class="kart ilan @(Ilan.Aktif ? null : "kapali")">
+    <div class="ilan-ust">
+        <h3>@Ilan.Baslik</h3>
+        <span class="kira">@IlanServisi.KiraMetni(Ilan.AylikKira)<small> / ay</small></span>
+    </div>
+    <p class="etiketler">
+        <span class="etiket notr">📍 @Ilan.Sehir</span>
+        <span class="etiket notr">@IlanServisi.OdaTipiAdi(Ilan.OdaTipi)</span>
+        @if (!Ilan.Aktif)
+        {
+            <span class="etiket fark">Kapalı</span>
+        }
+        @if (Ilan.Benim && Ilan.BekleyenBasvuru > 0)
+        {
+            <span class="etiket iyi">@Ilan.BekleyenBasvuru yeni başvuru</span>
+        }
+    </p>
+    <p class="ilan-aciklama">@Ilan.Aciklama</p>
+    <p class="soluk kucuk">@(Ilan.Benim ? "Sizin ilanınız" : $"İlan sahibi: {Ilan.SahipAdi}") · @Arayuz.Tarih(Ilan.Tarih)</p>
+    @Ek
+    @if (Eylemler is not null)
+    {
+        <div class="eylemler ilan-eylemler">@Eylemler</div>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public IlanOzeti Ilan { get; set; } = default!;
+    [Parameter] public RenderFragment? Ek { get; set; }
+    [Parameter] public RenderFragment? Eylemler { get; set; }
+}

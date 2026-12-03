@@ -12,6 +12,7 @@ public class UygulamaDbContext(DbContextOptions<UygulamaDbContext> options) : Db
     public DbSet<UyumSkoru> UyumSkorlari => Set<UyumSkoru>();
     public DbSet<Eslesme> Eslesmeler => Set<Eslesme>();
     public DbSet<Ilan> Ilanlar => Set<Ilan>();
+    public DbSet<IlanBasvurusu> IlanBasvurulari => Set<IlanBasvurusu>();
     public DbSet<Mesaj> Mesajlar => Set<Mesaj>();
     public DbSet<Bildirim> Bildirimler => Set<Bildirim>();
     public DbSet<BildirimTercihi> BildirimTercihleri => Set<BildirimTercihi>();
@@ -89,8 +90,24 @@ public class UygulamaDbContext(DbContextOptions<UygulamaDbContext> options) : Db
             e.Property(x => x.AylikKira).HasPrecision(10, 2);
             // Ilan listesi en cok sehir ve aktiflik durumuna gore suzulur.
             e.HasIndex(x => new { x.Sehir, x.Aktif });
-            e.ToTable(t => t.HasCheckConstraint("CK_Ilan_Kira", "\"AylikKira\" >= 0"));
+            e.HasIndex(x => x.SahipId);
+            e.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Ilan_Kira", "\"AylikKira\" >= 0");
+                t.HasCheckConstraint("CK_Ilan_OdaTipi", "\"OdaTipi\" BETWEEN 0 AND 3");
+            });
             e.HasOne(x => x.Sahip).WithMany(k => k.Ilanlar).HasForeignKey(x => x.SahipId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<IlanBasvurusu>(e =>
+        {
+            e.Property(x => x.Mesaj).HasMaxLength(500);
+            // Ayni ilana ayni kisiden tek basvuru: is katmanindaki kuralin veritabanindaki guvencesi
+            // (iki istek ayni anda gelse bile ikinci kayit reddedilir).
+            e.HasIndex(x => new { x.IlanId, x.BasvuranId }).IsUnique();
+            e.HasIndex(x => new { x.BasvuranId, x.Durum });
+            e.HasOne(x => x.Ilan).WithMany(i => i.Basvurular).HasForeignKey(x => x.IlanId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Basvuran).WithMany().HasForeignKey(x => x.BasvuranId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<Mesaj>(e =>

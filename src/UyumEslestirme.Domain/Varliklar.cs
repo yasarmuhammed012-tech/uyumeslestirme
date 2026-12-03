@@ -85,10 +85,31 @@ public class Ilan
     public string Aciklama { get; set; } = "";
     public string Sehir { get; set; } = "";
     public decimal AylikKira { get; set; }
+    public OdaTipi OdaTipi { get; set; }
+
+    // false: ilan kapatildi. Aramada gorunmez, basvuru alamaz, duzenlenemez.
     public bool Aktif { get; set; } = true;
     public DateTime OlusturmaTarihi { get; set; }
+    public DateTime? GuncellemeTarihi { get; set; }
 
     public Kullanici? Sahip { get; set; }
+    public List<IlanBasvurusu> Basvurular { get; set; } = [];
+}
+
+// Hafta 11: bir ogrencinin bir ilana basvurusu. Ayni ilana ayni kisiden tek kayit olur (benzersiz indeks);
+// geri cekilen veya reddedilen basvuru silinmez, durumu degisir.
+public class IlanBasvurusu
+{
+    public int Id { get; set; }
+    public int IlanId { get; set; }
+    public int BasvuranId { get; set; }
+    public string? Mesaj { get; set; }
+    public BasvuruDurumu Durum { get; set; } = BasvuruDurumu.Beklemede;
+    public DateTime OlusturmaTarihi { get; set; }
+    public DateTime? YanitTarihi { get; set; }
+
+    public Ilan? Ilan { get; set; }
+    public Kullanici? Basvuran { get; set; }
 }
 
 public class Mesaj
@@ -126,6 +147,7 @@ public class BildirimTercihi
     public int KullaniciId { get; set; }
     public bool EslesmeBildirimi { get; set; } = true;
     public bool MesajBildirimi { get; set; } = true;
+    public bool IlanBildirimi { get; set; } = true;
 
     // ntfy konu adi: telefondaki ntfy uygulamasinda abone olunan kanal. Bos ise harici gonderim yapilmaz.
     public string? TelefonKonusu { get; set; }

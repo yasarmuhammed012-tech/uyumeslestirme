@@ -1,6 +1,6 @@
 @inherits SayfaTabani
 
-<SayfaBasligi Baslik="Bildirimler" Aciklama="Eşleşme istekleri, kabul edilen istekler ve yeni mesajlar burada görünür. İstersen telefonuna da gönderilir." />
+<SayfaBasligi Baslik="Bildirimler" Aciklama="Eşleşme istekleri, kabul edilen istekler, yeni mesajlar ve ilan başvuruları burada görünür. İstersen telefonuna da gönderilir." />
 
 <div class="izgara">
     <section class="kart">
@@ -48,6 +48,7 @@
         <button type="button" class="ikincil kucuk-dugme" @onclick="KonuUret">Rastgele konu üret</button>
         <label class="secenek"><input type="checkbox" @bind="_eslesme" /> Eşleşme isteği ve kabulde bildir</label>
         <label class="secenek"><input type="checkbox" @bind="_mesaj" /> Yeni mesajda bildir</label>
+        <label class="secenek"><input type="checkbox" @bind="_ilan" /> İlan başvurusu ve başvuru yanıtında bildir</label>
         @if (!U.GercekVeritabani)
         {
             <p class="soluk kucuk">Web demosunda telefona gönderim yapılmaz; tercihler yine kaydedilir.</p>
@@ -65,11 +66,12 @@
     private string? _konu;
     private bool _eslesme = true;
     private bool _mesaj = true;
+    private bool _ilan = true;
 
     protected override Task OnInitializedAsync() => Dene(async () =>
     {
         var t = await U.BildirimTercihleri();
-        (_eslesme, _mesaj, _konu) = (t.EslesmeBildirimi, t.MesajBildirimi, t.TelefonKonusu);
+        (_eslesme, _mesaj, _konu, _ilan) = (t.EslesmeBildirimi, t.MesajBildirimi, t.TelefonKonusu, t.IlanBildirimi);
         await Yukle();
     });
 
@@ -88,7 +90,7 @@
 
     private async Task Kaydet()
     {
-        if (await Dene(() => U.BildirimTercihleriKaydet(new BildirimTercihleri(_eslesme, _mesaj, _konu))))
+        if (await Dene(() => U.BildirimTercihleriKaydet(new BildirimTercihleri(_eslesme, _mesaj, _konu, _ilan))))
             Bilgi = "✓ Bildirim tercihleri kaydedildi.";
     }
 
@@ -103,6 +105,8 @@
         BildirimTuru.EslesmeIstegi => "✉",
         BildirimTuru.IstekKabul => "✓",
         BildirimTuru.YeniMesaj => "💬",
+        BildirimTuru.IlanBasvurusu => "🏠",
+        BildirimTuru.BasvuruYaniti => "📋",
         _ => "🔔",
     };
 

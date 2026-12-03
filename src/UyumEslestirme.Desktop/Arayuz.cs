@@ -77,6 +77,27 @@ internal static class Arayuz
         return kart;
     }
 
+    // Ilan listelerinde ortak kart. Uzun aciklama kartta kisaltilir.
+    public static KartPanel IlanKarti(IlanOzeti ilan, params Control[] eylemler)
+    {
+        var aciklama = ilan.Aciklama.ReplaceLineEndings(" ");
+        var satirlar = new List<string>
+        {
+            $"{IlanServisi.KiraMetni(ilan.AylikKira)} / ay  ·  {ilan.Sehir}  ·  {IlanServisi.OdaTipiAdi(ilan.OdaTipi)}{(ilan.Aktif ? "" : "  ·  KAPALI")}",
+            aciklama.Length > 160 ? aciklama[..160] + "…" : aciklama,
+            $"{(ilan.Benim ? "Sizin ilanınız" : $"İlan sahibi: {ilan.SahipAdi}")}  ·  {ilan.Tarih.ToLocalTime():dd.MM.yyyy}"
+                + (ilan.Benim && ilan.BekleyenBasvuru > 0 ? $"  ·  {ilan.BekleyenBasvuru} yeni başvuru" : ""),
+        };
+        return KisiKarti(ilan.Baslik, satirlar, null, eylemler);
+    }
+
+    public static Color DurumRengi(BasvuruDurumu durum) => durum switch
+    {
+        BasvuruDurumu.Kabul => Tema.Basari,
+        BasvuruDurumu.Beklemede => Tema.Uyari,
+        _ => Tema.SolukMetin,
+    };
+
     public static Label BolumBasligi(string metin)
     {
         var etiket = Tema.Etiket(metin, Tema.AltBaslik, Tema.Metin);

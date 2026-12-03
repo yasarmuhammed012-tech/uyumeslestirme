@@ -6,7 +6,7 @@
 
 **Tarayıcıda dene (demo):** https://yasarmuhammed012-tech.github.io/uyumeslestirme/
 
-**Güncel sürüm:** `v0.2.0` ([değişiklikler](CHANGELOG.md))
+**Güncel sürüm:** `v0.3.0` ([değişiklikler](CHANGELOG.md))
 
 ## Teknoloji
 
@@ -55,7 +55,7 @@ Yalnızca Windows'ta çalışır:
 dotnet run --project src/UyumEslestirme.Desktop
 ```
 
-Veritabanı ilk açılışta yerel klasörde oluşur. Debug derlemesinde aynı demo hesaplar eklenir. Masaüstünde Bildirimler, Mesajlar ve Önerilenler ekranları henüz yoktur.
+Veritabanı ilk açılışta yerel klasörde oluşur. Debug derlemesinde aynı demo hesaplar eklenir. Masaüstünde Bildirimler, Mesajlar ve Önerilenler ekranları henüz yoktur; İlanlar ve İlanlarım ekranları vardır.
 
 ### Web demosu (GitHub Pages)
 
@@ -80,7 +80,7 @@ dotnet test tests/UyumEslestirme.Api.Tests
 src/
   UyumEslestirme.Domain/    Varlıklar ve enum'lar (başka katmana bağımlı değil)
   UyumEslestirme.Data/      Veritabanı ve veri erişimi
-  UyumEslestirme.Business/  İş kuralları, doğrulama, bildirim ve öneri mantığı
+  UyumEslestirme.Business/  İş kuralları, doğrulama, bildirim, öneri ve ilan mantığı
   UyumEslestirme.Api/       Sunucu: REST API, JWT, ntfy ve Claude bağlantıları, web arayüzünü yayınlar
   UyumEslestirme.Web/       Tarayıcı arayüzü (Blazor WebAssembly)
   UyumEslestirme.Desktop/   Windows Forms arayüzü
@@ -101,6 +101,7 @@ docs/                       ER diyagramı, mimari ve haftalık notlar
 - [Hafta 8: Ara sürüm, entegrasyon ve demo senaryosu](docs/hafta-8-ara-surum.md)
 - [Hafta 9: Bildirim (harici API) ve gerçek veritabanı ile giriş](docs/hafta-9-bildirim.md)
 - [Hafta 10: Açıklamalı uyum önerisi (yapay zekâ)](docs/hafta-10-aciklamali-oneri.md)
+- [Hafta 11: İlan (oda/ev) modülü ve başvuru akışı](docs/hafta-11-ilan.md)
 - [Uyum skoru hesabı](docs/uyum-skoru.md)
 - [Değişiklik günlüğü](CHANGELOG.md)
 - [Haftalık raporlar ve AI kullanım günlükleri](raporlar/)
@@ -115,3 +116,4 @@ docs/                       ER diyagramı, mimari ve haftalık notlar
 - [x] Hafta 8: Ara sürüm `v0.1.0`, uçtan uca entegrasyon testleri, demo senaryosu
 - [x] Hafta 9: Bildirim entegrasyonu (ntfy), mesajlaşma, web arayüzünün sunucu ve veritabanına bağlanması
 - [x] Hafta 10: Açıklamalı uyum önerisi (skor + Claude, çıktı doğrulama), sürüm `v0.2.0`
+- [x] Hafta 11: İlan (oda/ev) modülü: oluşturma, düzenleme, kapatma, arama/filtre, başvuru ve yanıt akışı, sürüm `v0.3.0`

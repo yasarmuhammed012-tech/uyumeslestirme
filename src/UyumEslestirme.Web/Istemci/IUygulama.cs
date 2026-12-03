@@ -43,6 +43,17 @@ public interface IUygulama
 
     Task<OneriSonucu> Oneriler();
 
+    Task<List<IlanOzeti>> IlanAra(IlanAramasi arama);
+    Task<List<string>> IlanSehirleri();
+    Task<List<IlanOzeti>> Ilanlarim();
+    Task<int> IlanOlustur(IlanGirdisi girdi);
+    Task IlanGuncelle(int ilanId, IlanGirdisi girdi);
+    Task IlanKapat(int ilanId);
+    Task Basvur(int ilanId, string? mesaj);
+    Task<BasvuruListeleri> Basvurular();
+    Task BasvuruYanitla(int basvuruId, bool kabul);
+    Task BasvuruGeriCek(int basvuruId);
+
     Task<List<KullaniciOzeti>> Kullanicilar();
 }
 
@@ -82,6 +93,17 @@ public sealed class YerelUygulama(Servisler s) : IUygulama
     public Task DenemeBildirimi() => Yap(s.Bildirim.DenemeGonder);
 
     public Task<OneriSonucu> Oneriler() => s.Oneri.Oner();
+
+    public Task<List<IlanOzeti>> IlanAra(IlanAramasi arama) => Al(() => s.Ilan.Ara(arama));
+    public Task<List<string>> IlanSehirleri() => Al(s.Ilan.Sehirler);
+    public Task<List<IlanOzeti>> Ilanlarim() => Al(s.Ilan.Ilanlarim);
+    public Task<int> IlanOlustur(IlanGirdisi girdi) => Al(() => s.Ilan.Olustur(girdi));
+    public Task IlanGuncelle(int ilanId, IlanGirdisi girdi) => Yap(() => s.Ilan.Guncelle(ilanId, girdi));
+    public Task IlanKapat(int ilanId) => Yap(() => s.Ilan.Kapat(ilanId));
+    public Task Basvur(int ilanId, string? mesaj) => Yap(() => s.Ilan.Basvur(ilanId, mesaj));
+    public Task<BasvuruListeleri> Basvurular() => Al(() => s.Ilan.Basvurular());
+    public Task BasvuruYanitla(int basvuruId, bool kabul) => Yap(() => s.Ilan.Yanitla(basvuruId, kabul));
+    public Task BasvuruGeriCek(int basvuruId) => Yap(() => s.Ilan.GeriCek(basvuruId));
 
     public Task<List<KullaniciOzeti>> Kullanicilar() => Al(s.Yonetim.KullanicilariListele);
 

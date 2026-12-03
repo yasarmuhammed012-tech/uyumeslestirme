@@ -13,7 +13,8 @@ public sealed record BildirimOzeti(
     HariciGonderimDurumu HariciDurum,
     string? HariciHata);
 
-public sealed record BildirimTercihleri(bool EslesmeBildirimi, bool MesajBildirimi, string? TelefonKonusu);
+// IlanBildirimi (Hafta 11) varsayilanla eklendi: eski istemciler alani gondermezse acik kalir.
+public sealed record BildirimTercihleri(bool EslesmeBildirimi, bool MesajBildirimi, string? TelefonKonusu, bool IlanBildirimi = true);
 
 // Telefona gonderilecek bildirim. Metin genel tutulur: ad, e-posta veya mesaj icerigi harici servise gitmez.
 public sealed record HariciBildirimIsi(int BildirimId, string Konu, string Baslik, string Metin);
@@ -58,6 +59,7 @@ public sealed partial class BildirimServisi(
         {
             BildirimTuru.EslesmeIstegi or BildirimTuru.IstekKabul => tercih.EslesmeBildirimi,
             BildirimTuru.YeniMesaj => tercih.MesajBildirimi,
+            BildirimTuru.IlanBasvurusu or BildirimTuru.BasvuruYaniti => tercih.IlanBildirimi,
             _ => true,
         };
         bildirim.HariciDurum = hariciIstendi ? HariciGonderimDurumu.Bekliyor : HariciGonderimDurumu.Kapali;
@@ -76,6 +78,8 @@ public sealed partial class BildirimServisi(
         BildirimTuru.EslesmeIstegi => "Yeni bir eşleşme isteğin var.",
         BildirimTuru.IstekKabul => "Bir eşleşme isteğin kabul edildi.",
         BildirimTuru.YeniMesaj => "Yeni bir mesajın var.",
+        BildirimTuru.IlanBasvurusu => "İlanına yeni bir başvuru var.",
+        BildirimTuru.BasvuruYaniti => "Bir ilan başvurun sonuçlandı.",
         _ => "Deneme bildirimi: telefon bildirimleri çalışıyor.",
     };
 
@@ -103,7 +107,7 @@ public sealed partial class BildirimServisi(
     {
         oturum.GirisGerekli();
         var t = bildirimler.Tercih(oturum.KullaniciId) ?? new BildirimTercihi();
-        return new BildirimTercihleri(t.EslesmeBildirimi, t.MesajBildirimi, t.TelefonKonusu);
+        return new BildirimTercihleri(t.EslesmeBildirimi, t.MesajBildirimi, t.TelefonKonusu, t.IlanBildirimi);
     }
 
     public void TercihleriKaydet(BildirimTercihleri girdi)
@@ -116,6 +120,7 @@ public sealed partial class BildirimServisi(
         var tercih = bildirimler.Tercih(oturum.KullaniciId) ?? new BildirimTercihi { KullaniciId = oturum.KullaniciId };
         tercih.EslesmeBildirimi = girdi.EslesmeBildirimi;
         tercih.MesajBildirimi = girdi.MesajBildirimi;
+        tercih.IlanBildirimi = girdi.IlanBildirimi;
         tercih.TelefonKonusu = konu;
         bildirimler.TercihKaydet(tercih);
     }

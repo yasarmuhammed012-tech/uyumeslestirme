@@ -2,6 +2,24 @@
 
 Sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar. Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir.
 
+## [0.3.0] - 2026-12-03
+
+11. haftanın modülü: ilan (oda/ev) ve başvuru akışı.
+
+### Eklendi
+
+- **İlanlar (Hafta 11):** Oda veya ev ilanı oluşturma, düzenleme ve kapatma. Şehir (Türkçe harfe duyarsız), kira aralığı ve oda tipine göre arama. Masaüstü, web ve API'de **İlanlar** ve **İlanlarım** ekranları.
+- **Başvurular:** İlana isteğe bağlı mesajla başvuru, ilan sahibinin kabul/ret etmesi, başvuranın geri çekmesi. İlan sahibi başvuranın bölümünü ve uyum yüzdesini görür. Kabulde iki tarafın e-postası birbirine görünür.
+- **İş kuralları:** Kendi ilanına ve kapalı ilana başvuru yok, aynı ilana tek başvuru (benzersiz indeksle de güvence altında), yalnızca sahibi düzenler/kapatır/yanıtlar, en fazla 5 açık ilan ve 10 yanıt bekleyen başvuru, kira ve metin doğrulaması.
+- **Bildirimler:** Başvuru gelince ilan sahibine, yanıtlanınca ve ilan kapanınca başvurana bildirim. Yeni tercih: "İlan başvurusu ve başvuru yanıtında bildir".
+- **Veritabanı:** Migration `Hafta11Ilan`: `Ilan.OdaTipi`, `Ilan.GuncellemeTarihi`, `IlanBasvurulari` tablosu, `BildirimTercihleri.IlanBildirimi`.
+- **Testler:** 46 iş kuralı testi, iki veritabanında uçtan uca ilan akışı, 6 API testi.
+
+### Değişti
+
+- `BildirimTercihleri` sözleşmesine `IlanBildirimi` alanı varsayılan değerle eklendi; alanı göndermeyen eski istemcilerde tercih açık kalır.
+- Örnek ilanlara oda tipi atandı.
+
 ## [0.2.0] - 2026-11-26
 
 9. ve 10. haftaların modülleri. Web arayüzü artık sunucuya ve gerçek veritabanına bağlı.

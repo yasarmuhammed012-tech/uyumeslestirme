@@ -142,11 +142,89 @@ public class MesajDeposu(UygulamaDbContext db) : Depo<Mesaj>(db)
 
 public class IlanDeposu(UygulamaDbContext db) : Depo<Ilan>(db)
 {
-    public List<Ilan> AktifIlanlar(string sehir) =>
+    // Yalnizca aktif ilanlar, yeniden eskiye. Sehir ve kira suzmesi is katmaninda yapilir:
+    // sehir adlari Turkce buyuk/kucuk harfe duyarsiz karsilastirilir, SQLite decimal'i metin olarak saklar.
+    public List<Ilan> AktifIlanlar(OdaTipi? odaTipi) =>
         Db.Ilanlar.AsNoTracking()
-            .Where(i => i.Sehir == sehir && i.Aktif)
-            .OrderByDescending(i => i.OlusturmaTarihi)
+            .Include(i => i.Sahip)
+            .Where(i => i.Aktif && (odaTipi == null || i.OdaTipi == odaTipi))
+            .OrderByDescending(i => i.OlusturmaTarihi).ThenByDescending(i => i.Id)
             .ToList();
+
+    public Ilan? SahibiyleBul(int id) =>
+        Db.Ilanlar.AsNoTracking().Include(i => i.Sahip).FirstOrDefault(i => i.Id == id);
+
+    public List<Ilan> SahibinIlanlari(int sahipId) =>
+        Db.Ilanlar.AsNoTracking()
+            .Include(i => i.Sahip)
+            .Where(i => i.SahipId == sahipId)
+            .OrderByDescending(i => i.Aktif).ThenByDescending(i => i.OlusturmaTarihi).ThenByDescending(i => i.Id)
+            .ToList();
+
+    public int AktifIlanSayisi(int sahipId) => Db.Ilanlar.Count(i => i.SahipId == sahipId && i.Aktif);
+
+    public List<string> AktifSehirler() =>
+        Db.Ilanlar.AsNoTracking().Where(i => i.Aktif).Select(i => i.Sehir).Distinct().ToList();
+
+    // Ilan kapatilir ve yanit bekleyen basvurular "ilan kapandi" olarak sonuclanir; tek SaveChanges, tek islem.
+    // Durumu degisen basvurularin sahipleri dondurulur (bildirim icin).
+    public List<int> Kapat(Ilan ilan, DateTime simdi)
+    {
+        ilan.Aktif = false;
+        ilan.GuncellemeTarihi = simdi;
+        var bekleyenler = Db.IlanBasvurulari.Where(b => b.IlanId == ilan.Id && b.Durum == BasvuruDurumu.Beklemede).ToList();
+        foreach (var b in bekleyenler)
+        {
+            b.Durum = BasvuruDurumu.IlanKapandi;
+            b.YanitTarihi = simdi;
+        }
+        Db.SaveChanges();
+        return bekleyenler.Select(b => b.BasvuranId).ToList();
+    }
+}
+
+public class IlanBasvuruDeposu(UygulamaDbContext db) : Depo<IlanBasvurusu>(db)
+{
+    // Takip edilen kayit: durum degisikligi icin. Ilan da yuklenir (sahiplik kontrolu).
+    public IlanBasvurusu? IlaniylaBul(int id) =>
+        Db.IlanBasvurulari.Include(b => b.Ilan).FirstOrDefault(b => b.Id == id);
+
+    public IlanBasvurusu? Basvurusu(int ilanId, int basvuranId) =>
+        Db.IlanBasvurulari.AsNoTracking().FirstOrDefault(b => b.IlanId == ilanId && b.BasvuranId == basvuranId);
+
+    // Kullanicinin basvurulari, ilan kimligine gore (arama sonucunda "basvurdunuz" durumunu gostermek icin).
+    public Dictionary<int, IlanBasvurusu> BasvurduguIlanlar(int basvuranId) =>
+        Db.IlanBasvurulari.AsNoTracking().Where(b => b.BasvuranId == basvuranId).ToDictionary(b => b.IlanId);
+
+    public List<IlanBasvurusu> Gidenler(int basvuranId) =>
+        Db.IlanBasvurulari.AsNoTracking()
+            .Include(b => b.Ilan).ThenInclude(i => i!.Sahip)
+            .Where(b => b.BasvuranId == basvuranId)
+            .OrderByDescending(b => b.OlusturmaTarihi).ThenByDescending(b => b.Id)
+            .ToList();
+
+    // Sahibin ilanlarina gelen basvurular (geri cekilenler haric).
+    public List<IlanBasvurusu> Gelenler(int sahipId, int? ilanId = null) =>
+        Db.IlanBasvurulari.AsNoTracking()
+            .Include(b => b.Ilan)
+            .Include(b => b.Basvuran).ThenInclude(k => k!.Profil)
+            .Where(b => b.Ilan!.SahipId == sahipId && b.Durum != BasvuruDurumu.GeriCekildi
+                && (ilanId == null || b.IlanId == ilanId))
+            .OrderBy(b => b.Durum).ThenByDescending(b => b.OlusturmaTarihi).ThenByDescending(b => b.Id)
+            .ToList();
+
+    public int BekleyenSayisi(int basvuranId) =>
+        Db.IlanBasvurulari.Count(b => b.BasvuranId == basvuranId && b.Durum == BasvuruDurumu.Beklemede);
+
+    // Sahibin her ilanindaki yanit bekleyen basvuru sayisi.
+    public Dictionary<int, int> BekleyenSayilari(int sahipId) =>
+        Db.IlanBasvurulari.AsNoTracking()
+            .Where(b => b.Ilan!.SahipId == sahipId && b.Durum == BasvuruDurumu.Beklemede)
+            .GroupBy(b => b.IlanId)
+            .Select(g => new { g.Key, Sayi = g.Count() })
+            .ToDictionary(x => x.Key, x => x.Sayi);
+
+    public void Kaydet() => Db.SaveChanges();
 }
 
 public class AnketDeposu(UygulamaDbContext db) : Depo<AnketSorusu>(db)

@@ -59,6 +59,53 @@ public sealed class UctanUcaTestleri
         Assert.Equal("mert@ornek.test", Assert.Single(s.Eslesme.Listele().Eslesmeler).Eposta);
     }
 
+    // Hafta 11: ilan ver, ara, basvur, kabul, kapat. Web demosu bellek ici veritabaniyla calistigi icin
+    // gruplama, Include ve toplu durum degisikligi iki saglayicida da denenir.
+    [Theory]
+    [InlineData(Saglayici.Sqlite)]
+    [InlineData(Saglayici.Bellek)]
+    public void Ilan_ver_ara_basvur_kabul_et_kapat(Saglayici saglayici)
+    {
+        using var db = Veritabani(saglayici);
+        var s = new Servisler(db.Db, _saat);
+        s.Kimlik.KayitOl("Ayşe Deneme", "ayse@ornek.test", Parola, Parola);
+        s.Kimlik.KayitOl("Mert Deneme", "mert@ornek.test", Parola, Parola);
+        s.Kimlik.KayitOl("Elif Deneme", "elif@ornek.test", Parola, Parola);
+        ProfilVeAnket(s, "ayse@ornek.test", "Bingöl", deger: 3);
+        ProfilVeAnket(s, "mert@ornek.test", "Bingöl", deger: 3);
+        ProfilVeAnket(s, "elif@ornek.test", "Bingöl", deger: 4);
+
+        s.Kimlik.GirisYap("ayse@ornek.test", Parola);
+        var ilanId = s.Ilan.Olustur(new IlanGirdisi("Kampüse yakın oda", "Eşyalı, faturalar dahil, sessiz ev.", "Bingöl", 3250.50m, OdaTipi.TekKisilikOda));
+        s.Kimlik.CikisYap();
+
+        foreach (var eposta in new[] { "mert@ornek.test", "elif@ornek.test" })
+        {
+            s.Kimlik.GirisYap(eposta, Parola);
+            var bulunan = Assert.Single(s.Ilan.Ara(new IlanAramasi("BİNGÖL", 3000, 3500, OdaTipi.TekKisilikOda)));
+            Assert.Equal(3250.50m, bulunan.AylikKira);
+            s.Ilan.Basvur(bulunan.Id, "Merhaba");
+            s.Kimlik.CikisYap();
+        }
+
+        s.Kimlik.GirisYap("ayse@ornek.test", Parola);
+        Assert.Equal(2, Assert.Single(s.Ilan.Ilanlarim()).BekleyenBasvuru);
+        Assert.Equal(2, s.Bildirim.Listele().Count(b => b.Tur == BildirimTuru.IlanBasvurusu));
+        var mert = s.Ilan.Basvurular().Gelenler.Single(b => b.KisiAdi == "Mert Deneme");
+        Assert.Equal(100, mert.UyumYuzdesi);
+        s.Ilan.Yanitla(mert.Id, kabul: true);
+        s.Ilan.Kapat(ilanId);
+        var gelenler = s.Ilan.Basvurular().Gelenler;
+        Assert.Equal(BasvuruDurumu.Kabul, gelenler.Single(b => b.KisiAdi == "Mert Deneme").Durum);
+        Assert.Equal(BasvuruDurumu.IlanKapandi, gelenler.Single(b => b.KisiAdi == "Elif Deneme").Durum);
+        s.Kimlik.CikisYap();
+
+        s.Kimlik.GirisYap("mert@ornek.test", Parola);
+        Assert.Empty(s.Ilan.Ara(new IlanAramasi()));
+        Assert.Equal("ayse@ornek.test", Assert.Single(s.Ilan.Basvurular().Gidenler).Eposta);
+        Assert.Contains(s.Bildirim.Listele(), b => b.Tur == BildirimTuru.BasvuruYaniti);
+    }
+
     // Anket (Hafta 6) degisince onbellekteki skor (Hafta 7) silinmeli ve her ekranda yeni skor gorunmeli.
     // Web surumu eklenirken bu islem bellek ici veritabaninda calismiyordu; test bu hatanin geri gelmesini engeller.
     [Theory]

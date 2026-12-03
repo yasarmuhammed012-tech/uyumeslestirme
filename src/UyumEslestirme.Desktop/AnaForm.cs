@@ -55,6 +55,10 @@ public sealed class AnaForm : Form
             SayfaEkle("Arkadaş bul", adaylar, adaylar.Yenile);
             var eslesmeler = new EslesmelerSekmesi(servisler.Eslesme);
             SayfaEkle("Eşleşmelerim", eslesmeler, eslesmeler.Yenile);
+            var ilanlar = new IlanlarSekmesi(servisler.Ilan);
+            SayfaEkle("İlanlar", ilanlar, ilanlar.Yenile);
+            var ilanlarim = new IlanlarimSekmesi(servisler.Ilan);
+            SayfaEkle("İlanlarım", ilanlarim, ilanlarim.Yenile);
         }
 
         // Menude gizlemek yalnizca kolayliktir; asil yetki kontrolu YonetimServisi icindedir.

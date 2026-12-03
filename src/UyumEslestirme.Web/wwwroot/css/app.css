@@ -315,3 +315,27 @@ tr:last-child td { border-bottom: none; }
 /* Hafta 10: aciklamali oneri */
 .gerekce { margin-top: 8px; line-height: 1.5; }
 .seffaflik { margin-top: 6px; max-width: 760px; }
+
+/* Hafta 11: ilanlar ve basvurular */
+.ilan-filtre { flex-wrap: wrap; }
+.filtre label.dar { min-width: 150px; }
+.ilan-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ilan-ust h3 { margin-bottom: 4px; }
+.kira { font-size: 20px; font-weight: 700; color: var(--birincil); white-space: nowrap; }
+.kira small { font-size: 13px; font-weight: 400; color: var(--soluk); }
+.ilan .etiketler { margin: 4px 0 8px; }
+.ilan-aciklama { white-space: pre-line; line-height: 1.5; overflow-wrap: anywhere; }
+.ilan.kapali { opacity: .75; }
+.ilan-eylemler { margin-top: 12px; }
+.basvuru-formu { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--kenar); }
+.basvurular { margin-top: 14px; border-top: 1px solid var(--kenar); padding-top: 10px; }
+.basvurular h4 { margin: 0 0 6px; font-size: 14px; }
+.basvuru-satir { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--kenar); }
+.basvuru-satir:last-child { border-bottom: 0; }
+.basvuru-bilgi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.basvuru .ilan-ust .durum { white-space: nowrap; }
+.durum.soluk { color: var(--soluk); }
+@media (max-width: 800px) {
+    .basvuru-satir { flex-wrap: wrap; }
+    .filtre label, .filtre label.dar { min-width: 0; flex: 1 1 140px; }
+}

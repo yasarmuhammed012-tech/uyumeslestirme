@@ -15,7 +15,7 @@ namespace UyumEslestirme.Data.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("UyumEslestirme.Domain.AnketCevabi", b =>
                 {
@@ -116,6 +116,9 @@ namespace UyumEslestirme.Data.Migrations
                     b.Property<bool>("EslesmeBildirimi")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IlanBildirimi")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("MesajBildirimi")
                         .HasColumnType("INTEGER");
 
@@ -182,6 +185,12 @@ namespace UyumEslestirme.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("GuncellemeTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OdaTipi")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("OlusturmaTarihi")
                         .HasColumnType("TEXT");
 
@@ -202,7 +211,44 @@ namespace UyumEslestirme.Data.Migrations
                     b.ToTable("Ilanlar", t =>
                         {
                             t.HasCheckConstraint("CK_Ilan_Kira", "\"AylikKira\" >= 0");
+
+                            t.HasCheckConstraint("CK_Ilan_OdaTipi", "\"OdaTipi\" BETWEEN 0 AND 3");
                         });
+                });
+
+            modelBuilder.Entity("UyumEslestirme.Domain.IlanBasvurusu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BasvuranId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("IlanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Mesaj")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("YanitTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BasvuranId", "Durum");
+
+                    b.HasIndex("IlanId", "BasvuranId")
+                        .IsUnique();
+
+                    b.ToTable("IlanBasvurulari");
                 });
 
             modelBuilder.Entity("UyumEslestirme.Domain.Kullanici", b =>
@@ -412,6 +458,25 @@ namespace UyumEslestirme.Data.Migrations
                     b.Navigation("Sahip");
                 });
 
+            modelBuilder.Entity("UyumEslestirme.Domain.IlanBasvurusu", b =>
+                {
+                    b.HasOne("UyumEslestirme.Domain.Kullanici", "Basvuran")
+                        .WithMany()
+                        .HasForeignKey("BasvuranId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UyumEslestirme.Domain.Ilan", "Ilan")
+                        .WithMany("Basvurular")
+                        .HasForeignKey("IlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Basvuran");
+
+                    b.Navigation("Ilan");
+                });
+
             modelBuilder.Entity("UyumEslestirme.Domain.Mesaj", b =>
                 {
                     b.HasOne("UyumEslestirme.Domain.Kullanici", "Alici")
@@ -464,6 +529,11 @@ namespace UyumEslestirme.Data.Migrations
             modelBuilder.Entity("UyumEslestirme.Domain.AnketSorusu", b =>
                 {
                     b.Navigation("Cevaplar");
+                });
+
+            modelBuilder.Entity("UyumEslestirme.Domain.Ilan", b =>
+                {
+                    b.Navigation("Basvurular");
                 });
 
             modelBuilder.Entity("UyumEslestirme.Domain.Kullanici", b =>

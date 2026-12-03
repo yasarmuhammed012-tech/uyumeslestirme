@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -73,6 +74,31 @@ public sealed class ApiUygulama(HttpClient http, TimeProvider saat) : IUygulama
     public Task DenemeBildirimi() => Gonder(HttpMethod.Post, "api/bildirimler/deneme");
 
     public Task<OneriSonucu> Oneriler() => Al<OneriSonucu>("api/oneriler")!;
+
+    public Task<List<IlanOzeti>> IlanAra(IlanAramasi a)
+    {
+        // Sayilar kulturden bagimsiz yazilir (Turkcede ondalik ayraci virguldur).
+        var q = new List<string>();
+        if (!string.IsNullOrWhiteSpace(a.Sehir))
+            q.Add("sehir=" + Uri.EscapeDataString(a.Sehir.Trim()));
+        if (a.EnAzKira is { } enAz)
+            q.Add("enAzKira=" + enAz.ToString(CultureInfo.InvariantCulture));
+        if (a.EnFazlaKira is { } enFazla)
+            q.Add("enFazlaKira=" + enFazla.ToString(CultureInfo.InvariantCulture));
+        if (a.OdaTipi is { } tip)
+            q.Add("odaTipi=" + (int)tip);
+        return Al<List<IlanOzeti>>("api/ilanlar" + (q.Count > 0 ? "?" + string.Join("&", q) : ""))!;
+    }
+
+    public Task<List<string>> IlanSehirleri() => Al<List<string>>("api/ilanlar/sehirler")!;
+    public Task<List<IlanOzeti>> Ilanlarim() => Al<List<IlanOzeti>>("api/ilanlar/benim")!;
+    public async Task<int> IlanOlustur(IlanGirdisi girdi) => (await Gonder<IlanOlusturmaYaniti>(HttpMethod.Post, "api/ilanlar", girdi)).Id;
+    public Task IlanGuncelle(int ilanId, IlanGirdisi girdi) => Gonder(HttpMethod.Put, $"api/ilanlar/{ilanId}", girdi);
+    public Task IlanKapat(int ilanId) => Gonder(HttpMethod.Post, $"api/ilanlar/{ilanId}/kapat");
+    public Task Basvur(int ilanId, string? mesaj) => Gonder(HttpMethod.Post, $"api/ilanlar/{ilanId}/basvurular", new BasvuruIstegi(mesaj));
+    public Task<BasvuruListeleri> Basvurular() => Al<BasvuruListeleri>("api/basvurular")!;
+    public Task BasvuruYanitla(int basvuruId, bool kabul) => Gonder(HttpMethod.Post, $"api/basvurular/{basvuruId}/{(kabul ? "kabul" : "red")}");
+    public Task BasvuruGeriCek(int basvuruId) => Gonder(HttpMethod.Delete, $"api/basvurular/{basvuruId}");
 
     public Task<List<KullaniciOzeti>> Kullanicilar() => Al<List<KullaniciOzeti>>("api/yonetim/kullanicilar")!;
 

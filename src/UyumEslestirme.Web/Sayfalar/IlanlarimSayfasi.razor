@@ -1,0 +1,173 @@
+@inherits SayfaTabani
+
+<SayfaBasligi Baslik="İlanlarım" Aciklama="Oda veya ev ilanı ver, gelen başvuruları uyum yüzdesiyle birlikte gör ve yanıtla. Kabul ettiğin kişiyle e-posta adresleriniz birbirinize görünür." />
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+<section class="kart" id="ilan-formu">
+    <h3>@(_duzenlenen is null ? "Yeni ilan" : "İlanı düzenle")</h3>
+    <label>Başlık <input @bind="_baslik" maxlength="@IlanServisi.AzamiBaslik" placeholder="Kampüse yakın evde tek kişilik oda" /></label>
+    <div class="ikili">
+        <label>Şehir <input @bind="_sehir" maxlength="60" placeholder="Bingöl" /></label>
+        <label>Aylık kira (TL) <input type="number" min="0" step="50" @bind="_kira" placeholder="3000" /></label>
+    </div>
+    <label>
+        Oda tipi
+        <select @bind="_tip">
+            @foreach (var tip in Enum.GetValues<OdaTipi>())
+            {
+                <option value="@tip">@IlanServisi.OdaTipiAdi(tip)</option>
+            }
+        </select>
+    </label>
+    <label>
+        Açıklama
+        <textarea rows="4" maxlength="@IlanServisi.AzamiAciklama" @bind="_aciklama" placeholder="Evin konumu, eşyalı mı, faturalar, nasıl bir ev arkadaşı aradığın..."></textarea>
+    </label>
+    <div class="eylemler">
+        <button class="birincil" disabled="@Mesgul" @onclick="Kaydet">@(_duzenlenen is null ? "İlanı yayınla" : "Değişiklikleri kaydet")</button>
+        @if (_duzenlenen is not null)
+        {
+            <button class="ikincil" @onclick="FormuTemizle">Vazgeç</button>
+        }
+    </div>
+</section>
+
+<h2 class="bolum">İlanlarım (@_ilanlar.Count)</h2>
+@foreach (var i in _ilanlar)
+{
+    var gelenler = _gelenler.Where(b => b.IlanId == i.Id).ToList();
+    <IlanKarti Ilan="i">
+        <Ek>
+            @if (gelenler.Count > 0)
+            {
+                <div class="basvurular">
+                    <h4>Başvurular (@gelenler.Count)</h4>
+                    @foreach (var b in gelenler)
+                    {
+                        <div class="basvuru-satir">
+                            <div class="avatar">@Arayuz.BasHarfler(b.KisiAdi)</div>
+                            <div class="basvuru-bilgi">
+                                <b>@b.KisiAdi</b>
+                                <span class="soluk kucuk">@(b.Bolum ?? "Profil yok") · @Arayuz.Tarih(b.Tarih) @(b.UyumYuzdesi is { } u ? $"· %{u:0} uyum" : "· uyum hesaplanamadı")</span>
+                                @if (b.Mesaj is not null)
+                                {
+                                    <p class="kucuk">“@b.Mesaj”</p>
+                                }
+                                @if (b.Eposta is not null)
+                                {
+                                    <span class="durum basari">İletişim: @b.Eposta</span>
+                                }
+                            </div>
+                            <div class="eylemler">
+                                @if (b.Durum == BasvuruDurumu.Beklemede)
+                                {
+                                    <button class="birincil" disabled="@Mesgul" @onclick="() => Yanitla(b, true)">Kabul et</button>
+                                    <button class="ikincil" disabled="@Mesgul" @onclick="() => Yanitla(b, false)">Reddet</button>
+                                }
+                                else
+                                {
+                                    <span class="durum @IlanlarSayfasi.DurumSinifi(b.Durum)">@IlanServisi.DurumAdi(b.Durum)</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (i.Aktif)
+            {
+                <p class="soluk kucuk">Henüz başvuru yok.</p>
+            }
+        </Ek>
+        <Eylemler>
+            @if (i.Aktif)
+            {
+                @if (_kapatilacak == i.Id)
+                {
+                    <span class="durum bekliyor">İlan kapatılsın mı? Yanıt bekleyen başvurular sonuçlanır, bu işlem geri alınamaz.</span>
+                    <button class="birincil" disabled="@Mesgul" @onclick="() => Kapat(i)">Evet, kapat</button>
+                    <button class="ikincil" @onclick="() => _kapatilacak = null">Vazgeç</button>
+                }
+                else
+                {
+                    <button class="ikincil" @onclick="() => Duzenle(i)">Düzenle</button>
+                    <button class="ikincil" @onclick="() => _kapatilacak = i.Id">İlanı kapat</button>
+                }
+            }
+        </Eylemler>
+    </IlanKarti>
+}
+@if (_ilanlar.Count == 0)
+{
+    <div class="bos">Henüz ilan vermedin. Yukarıdaki formla ilk ilanını oluşturabilirsin.</div>
+}
+
+@code {
+    private List<IlanOzeti> _ilanlar = [];
+    private List<BasvuruOzeti> _gelenler = [];
+    private int? _duzenlenen;
+    private int? _kapatilacak;
+    private string _baslik = "";
+    private string _sehir = "";
+    private decimal? _kira;
+    private OdaTipi _tip = OdaTipi.TekKisilikOda;
+    private string _aciklama = "";
+
+    protected override Task OnInitializedAsync() => Dene(Yukle);
+
+    private async Task Yukle()
+    {
+        _ilanlar = await U.Ilanlarim();
+        _gelenler = (await U.Basvurular()).Gelenler;
+    }
+
+    private void Duzenle(IlanOzeti i)
+    {
+        (_duzenlenen, _baslik, _sehir, _kira, _tip, _aciklama) = (i.Id, i.Baslik, i.Sehir, i.AylikKira, i.OdaTipi, i.Aciklama);
+        Hata = null;
+        Bilgi = null;
+    }
+
+    private void FormuTemizle()
+    {
+        (_duzenlenen, _baslik, _sehir, _kira, _tip, _aciklama) = (null, "", "", null, OdaTipi.TekKisilikOda, "");
+        Hata = null;
+    }
+
+    private async Task Kaydet()
+    {
+        var girdi = new IlanGirdisi(_baslik, _aciklama, _sehir, _kira ?? 0, _tip);
+        var duzenleme = _duzenlenen is not null;
+        if (await Dene(async () =>
+        {
+            if (_duzenlenen is { } id)
+                await U.IlanGuncelle(id, girdi);
+            else
+                await U.IlanOlustur(girdi);
+            await Yukle();
+        }))
+        {
+            FormuTemizle();
+            Bilgi = duzenleme ? "✓ İlan güncellendi." : "✓ İlan yayınlandı. Başvuru gelince bildirim alacaksın.";
+        }
+    }
+
+    private async Task Kapat(IlanOzeti i)
+    {
+        if (await Dene(async () => { await U.IlanKapat(i.Id); await Yukle(); }))
+        {
+            _kapatilacak = null;
+            if (_duzenlenen == i.Id)
+                FormuTemizle();
+            Bilgi = $"\"{i.Baslik}\" ilanı kapatıldı.";
+        }
+    }
+
+    private async Task Yanitla(BasvuruOzeti b, bool kabul)
+    {
+        if (await Dene(async () => { await U.BasvuruYanitla(b.Id, kabul); await Yukle(); }))
+            Bilgi = kabul
+                ? $"{b.KisiAdi} kişisinin başvurusu kabul edildi. İletişim bilgileriniz artık birbirinize görünür."
+                : $"{b.KisiAdi} kişisinin başvurusu reddedildi.";
+    }
+}

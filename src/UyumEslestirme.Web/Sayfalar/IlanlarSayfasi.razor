@@ -1,0 +1,180 @@
+@inherits SayfaTabani
+
+<SayfaBasligi Baslik="İlanlar" Aciklama="Oda ve ev ilanlarını şehir, kira aralığı ve oda tipine göre ara. Beğendiğin ilana kısa bir mesajla başvur; ilan sahibi kabul edince iletişim bilgisi görünür." />
+
+<div class="filtre ilan-filtre">
+    <label>
+        Şehir
+        <select @bind="_sehir">
+            <option value="">Tümü</option>
+            @foreach (var sehir in _sehirler)
+            {
+                <option value="@sehir">@sehir</option>
+            }
+        </select>
+    </label>
+    <label class="dar">En az kira (TL) <input type="number" min="0" step="250" @bind="_enAz" placeholder="0" /></label>
+    <label class="dar">En fazla kira (TL) <input type="number" min="0" step="250" @bind="_enFazla" placeholder="Sınırsız" /></label>
+    <label>
+        Oda tipi
+        <select @bind="_tip">
+            <option value="">Tümü</option>
+            @foreach (var tip in Enum.GetValues<OdaTipi>())
+            {
+                <option value="@((int)tip)">@IlanServisi.OdaTipiAdi(tip)</option>
+            }
+        </select>
+    </label>
+    <button class="birincil" disabled="@Mesgul" @onclick="Ara">Ara</button>
+    <button class="ikincil" disabled="@Mesgul" @onclick="Temizle">Temizle</button>
+</div>
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+<p class="soluk kucuk">@_ilanlar.Count ilan</p>
+
+@foreach (var i in _ilanlar)
+{
+    <IlanKarti Ilan="i">
+        <Ek>
+            @if (_basvuruAcik == i.Id)
+            {
+                <div class="basvuru-formu">
+                    <label>
+                        Kısa bir mesaj (isteğe bağlı)
+                        <textarea rows="3" maxlength="@IlanServisi.AzamiBasvuruMesaji" @bind="_mesaj" placeholder="Kendini kısaca tanıt: bölümün, ne zaman taşınmak istediğin..."></textarea>
+                    </label>
+                    <div class="eylemler">
+                        <button class="birincil" disabled="@Mesgul" @onclick="() => Basvur(i)">Başvuruyu gönder</button>
+                        <button class="ikincil" @onclick="() => _basvuruAcik = null">Vazgeç</button>
+                    </div>
+                </div>
+            }
+        </Ek>
+        <Eylemler>
+            @if (i.Benim)
+            {
+                <span class="durum">Sizin ilanınız: başvuruları İlanlarım sayfasında görebilirsiniz.</span>
+            }
+            else if (i.BasvurumDurumu is { } durum)
+            {
+                <span class="durum @DurumSinifi(durum)">Başvurunuz: @IlanServisi.DurumAdi(durum)</span>
+                @if (durum == BasvuruDurumu.Beklemede)
+                {
+                    <button class="ikincil" disabled="@Mesgul" @onclick="() => GeriCek(i.BasvurumId!.Value, i.Baslik)">Geri çek</button>
+                }
+                @if (i.SahipEposta is not null)
+                {
+                    <span class="durum basari">İletişim: @i.SahipEposta</span>
+                }
+            }
+            else if (_basvuruAcik != i.Id && U.Rol == Rol.Ogrenci)
+            {
+                <button class="birincil" @onclick="() => BasvuruAc(i.Id)">Başvur</button>
+            }
+        </Eylemler>
+    </IlanKarti>
+}
+
+@if (Hata is null && _ilanlar.Count == 0)
+{
+    <div class="bos">Bu ölçütlere uyan açık ilan yok. Filtreleri genişletmeyi dene.</div>
+}
+
+<h2 class="bolum">Başvurularım (@_basvurularim.Count)</h2>
+@foreach (var b in _basvurularim)
+{
+    <article class="kart basvuru">
+        <div class="ilan-ust">
+            <h3>@b.IlanBasligi</h3>
+            <span class="durum @DurumSinifi(b.Durum)">@IlanServisi.DurumAdi(b.Durum)</span>
+        </div>
+        <p class="soluk">@b.Sehir · @IlanServisi.KiraMetni(b.AylikKira) · İlan sahibi: @b.KisiAdi @(b.UyumYuzdesi is { } u ? $"· %{u:0} uyum" : "")</p>
+        @if (b.Mesaj is not null)
+        {
+            <p class="kucuk">Mesajın: “@b.Mesaj”</p>
+        }
+        @if (b.Eposta is not null)
+        {
+            <p class="durum basari">İletişim: @b.Eposta</p>
+        }
+        <p class="soluk kucuk">Başvuru: @Arayuz.Tarih(b.Tarih)</p>
+        @if (b.Durum == BasvuruDurumu.Beklemede)
+        {
+            <div class="eylemler ilan-eylemler">
+                <button class="ikincil" disabled="@Mesgul" @onclick="() => GeriCek(b.Id, b.IlanBasligi)">Geri çek</button>
+            </div>
+        }
+    </article>
+}
+@if (_basvurularim.Count == 0)
+{
+    <div class="bos">Henüz bir ilana başvurmadın.</div>
+}
+
+@code {
+    private List<IlanOzeti> _ilanlar = [];
+    private List<string> _sehirler = [];
+    private List<BasvuruOzeti> _basvurularim = [];
+    private string _sehir = "";
+    private decimal? _enAz;
+    private decimal? _enFazla;
+    private string _tip = "";
+    private int? _basvuruAcik;
+    private string? _mesaj;
+
+    protected override Task OnInitializedAsync() => Dene(Yukle);
+
+    private IlanAramasi Arama() => new(
+        _sehir == "" ? null : _sehir,
+        _enAz,
+        _enFazla,
+        int.TryParse(_tip, out var t) ? (OdaTipi)t : null);
+
+    private async Task Yukle()
+    {
+        _sehirler = await U.IlanSehirleri();
+        _ilanlar = await U.IlanAra(Arama());
+        if (U.Rol == Rol.Ogrenci)
+            _basvurularim = (await U.Basvurular()).Gidenler;
+    }
+
+    private Task Ara() => Dene(async () => _ilanlar = await U.IlanAra(Arama()));
+
+    private Task Temizle()
+    {
+        (_sehir, _enAz, _enFazla, _tip) = ("", null, null, "");
+        return Ara();
+    }
+
+    private void BasvuruAc(int ilanId)
+    {
+        _basvuruAcik = ilanId;
+        _mesaj = null;
+        Hata = null;
+        Bilgi = null;
+    }
+
+    private async Task Basvur(IlanOzeti ilan)
+    {
+        if (await Dene(async () => { await U.Basvur(ilan.Id, _mesaj); await Yukle(); }))
+        {
+            _basvuruAcik = null;
+            Bilgi = $"\"{ilan.Baslik}\" ilanına başvurdun. İlan sahibi yanıtlayınca bildirim alacaksın.";
+        }
+    }
+
+    private async Task GeriCek(int basvuruId, string baslik)
+    {
+        if (await Dene(async () => { await U.BasvuruGeriCek(basvuruId); await Yukle(); }))
+            Bilgi = $"\"{baslik}\" ilanına başvurun geri çekildi.";
+    }
+
+    public static string DurumSinifi(BasvuruDurumu d) => d switch
+    {
+        BasvuruDurumu.Kabul => "basari",
+        BasvuruDurumu.Beklemede => "bekliyor",
+        BasvuruDurumu.Red => "red",
+        _ => "soluk",
+    };
+}

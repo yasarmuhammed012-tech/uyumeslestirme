@@ -10,6 +10,8 @@ erDiagram
     KULLANICI ||--o{ ESLESME : "gönderir"
     KULLANICI ||--o{ ESLESME : "alır"
     KULLANICI ||--o{ ILAN : "yayınlar"
+    ILAN ||--o{ ILAN_BASVURUSU : "alır"
+    KULLANICI ||--o{ ILAN_BASVURUSU : "yapar"
     KULLANICI ||--o{ MESAJ : "gönderir"
     KULLANICI ||--o{ MESAJ : "alır"
     KULLANICI ||--o{ BILDIRIM : "alır"
@@ -66,8 +68,19 @@ erDiagram
         string Aciklama
         string Sehir
         decimal AylikKira
+        int OdaTipi "0-3"
         bool Aktif
         datetime OlusturmaTarihi
+        datetime GuncellemeTarihi
+    }
+    ILAN_BASVURUSU {
+        int Id PK
+        int IlanId FK
+        int BasvuranId FK
+        string Mesaj
+        int Durum
+        datetime OlusturmaTarihi
+        datetime YanitTarihi
     }
     MESAJ {
         int Id PK
@@ -92,6 +105,7 @@ erDiagram
 | --- | --- | --- |
 | 1-1 | Kullanıcı — Profil | `Profil.KullaniciId` hem birincil hem yabancı anahtar. Bir kullanıcının en fazla bir profili olabilir. |
 | 1-N | Kullanıcı — İlan | `Ilan.SahipId` yabancı anahtarı. Bir kullanıcı birden çok ilan verebilir. |
+| 1-N | İlan — İlan başvurusu | `IlanBasvurusu.IlanId` yabancı anahtarı. Benzersiz indeks `(IlanId, BasvuranId)` aynı kişinin aynı ilana ikinci kez başvurmasını veritabanı düzeyinde de engeller (Hafta 11). |
 | N-N | Kullanıcı — Anket sorusu | `AnketCevabi` ara tablosu. Birleşik birincil anahtar `(KullaniciId, SoruId)` aynı soruya iki kez cevap verilmesini engeller; tablo ayrıca `Deger` ve `Agirlik` taşır. |
 
 ## Normalizasyon

@@ -23,6 +23,7 @@ public sealed class TestOrtami : IDisposable
     public SahteYapayZeka YapayZeka { get; } = new();
     public OneriServisi Oneri { get; }
     public OneriServisi YapayZekasizOneri { get; }
+    public IlanServisi Ilan { get; }
 
     public UygulamaDbContext Db => _t.Db;
 
@@ -41,6 +42,7 @@ public sealed class TestOrtami : IDisposable
         Mesaj = new MesajServisi(new MesajDeposu(Db), eslesmeler, Bildirim, Oturum, Saat);
         Oneri = new OneriServisi(Adaylar, uyum, Oturum, YapayZeka);
         YapayZekasizOneri = new OneriServisi(Adaylar, uyum, Oturum, null);
+        Ilan = new IlanServisi(new IlanDeposu(Db), new IlanBasvuruDeposu(Db), new Depo<Profil>(Db), uyum, Bildirim, Oturum, Saat);
         VeriTohumlayici.SorulariTohumla(Db);
     }
 

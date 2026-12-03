@@ -101,6 +101,7 @@ public static class VeriTohumlayici
                 Aciklama = "Sentetik örnek ilan metni.",
                 Sehir = ogrenciler[i].Profil!.Sehir,
                 AylikKira = 2000 + rastgele.Next(0, 11) * 250,
+                OdaTipi = (OdaTipi)(i % 4),
                 OlusturmaTarihi = simdi,
             });
         }

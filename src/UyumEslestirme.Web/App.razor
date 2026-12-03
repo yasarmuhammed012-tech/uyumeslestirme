@@ -14,6 +14,7 @@
                         <li>Profilini oluştur, tercih anketini doldur</li>
                         <li>Diğer öğrencilerle uyum yüzdeni gör</li>
                         <li>İstek gönder, karşılıklı kabulde eşleş</li>
+                        <li>Oda ve ev ilanlarını ara, ilana başvur</li>
                     </ul>
                 </section>
                 <section class="form-panel">
@@ -75,6 +76,8 @@
                     case Sayfa.Oneriler: <OnerilerSayfasi />; break;
                     case Sayfa.Adaylar: <AdaylarSayfasi />; break;
                     case Sayfa.Eslesmeler: <EslesmelerSayfasi />; break;
+                    case Sayfa.Ilanlar: <IlanlarSayfasi />; break;
+                    case Sayfa.Ilanlarim: <IlanlarimSayfasi />; break;
                     case Sayfa.Bildirimler: <BildirimlerSayfasi />; break;
                     case Sayfa.Yonetim: <YonetimSayfasi />; break;
                 }
@@ -84,7 +87,7 @@
 </CascadingValue>
 
 @code {
-    public enum Sayfa { Profil, Anket, Oneriler, Adaylar, Eslesmeler, Bildirimler, Yonetim }
+    public enum Sayfa { Profil, Anket, Oneriler, Adaylar, Eslesmeler, Ilanlar, Ilanlarim, Bildirimler, Yonetim }
 
     private bool _kayit;
     private string? _girisMesaji;
@@ -105,6 +108,8 @@
             yield return ("Önerilenler", Sayfa.Oneriler);
             yield return ("Arkadaş bul", Sayfa.Adaylar);
             yield return ("Eşleşmelerim", Sayfa.Eslesmeler);
+            yield return ("İlanlar", Sayfa.Ilanlar);
+            yield return ("İlanlarım", Sayfa.Ilanlarim);
         }
         yield return ("Bildirimler", Sayfa.Bildirimler);
         if (U.Rol == Rol.Yonetici)
