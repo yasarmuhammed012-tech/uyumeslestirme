@@ -94,17 +94,21 @@ public sealed class Hafta9Ve10ApiTestleri(Hafta9Fikstur f) : IClassFixture<Hafta
         return (a, b, bId);
     }
 
-    // Arka plandaki gonderici bitene kadar bekler.
+    // Arka plandaki gonderici bitene kadar bekler; sonuclaninca hemen doner. Sure, paylasimli CI makinesinin
+    // yavas anlarina gore genis tutuldu (onceki 50 x 100 ms sinir GitHub Actions'ta bir kez yetmedi).
+    // Bildirim gercekten "Bekliyor"da takili kalirsa test yine kalir ve son durumu yazar.
     private static async Task<BildirimOzeti> Sonuclanana(Istemci i, BildirimTuru tur)
     {
-        for (var d = 0; d < 50; d++)
+        var sure = System.Diagnostics.Stopwatch.StartNew();
+        BildirimOzeti? son = null;
+        while (sure.Elapsed < TimeSpan.FromSeconds(30))
         {
-            var b = (await i.Al<List<BildirimOzeti>>("/api/bildirimler")).FirstOrDefault(x => x.Tur == tur);
-            if (b is not null && b.HariciDurum != HariciGonderimDurumu.Bekliyor)
-                return b;
+            son = (await i.Al<List<BildirimOzeti>>("/api/bildirimler")).FirstOrDefault(x => x.Tur == tur);
+            if (son is not null && son.HariciDurum != HariciGonderimDurumu.Bekliyor)
+                return son;
             await Task.Delay(100);
         }
-        throw new TimeoutException("Bildirim sonuçlanmadı.");
+        throw new TimeoutException($"Bildirim {sure.Elapsed.TotalSeconds:0} sn içinde sonuçlanmadı. Son durum: {son?.HariciDurum.ToString() ?? "bildirim yok"}.");
     }
 
     [Fact]
