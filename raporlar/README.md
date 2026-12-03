@@ -17,3 +17,4 @@ AI günlüklerinde doğrulamayı kimin yaptığı açıkça yazılıdır. "Açı
 | [8](hafta-08) | Ara sürüm `v0.1.0` (vize) ve ekran görüntüleri | `9d65776` |
 | [9](hafta-09) | Bildirim entegrasyonu (ntfy), mesajlaşma, web arayüzünün sunucu ve veritabanına bağlanması | `cdd2cdd`, `c3d31e1` |
 | [10](hafta-10) | Açıklamalı uyum önerisi (skor + yapay zekâ, çıktı doğrulama), `v0.2.0` | `cdd2cdd`, `c3d31e1` |
+| [11](hafta-11) | İlan (oda/ev) modülü: oluşturma, düzenleme, kapatma, arama/filtre, başvuru akışı, `v0.3.0` | `f0f879a`, `e451222` |
