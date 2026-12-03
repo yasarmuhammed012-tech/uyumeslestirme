@@ -35,6 +35,11 @@ public static class VeritabaniHazirlayici
         var simdi = sp.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime;
         var gunluk = sp.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(VeritabaniHazirlayici));
 
+        // Onceki surec migration sirasinda kesildiyse kalan kilit satiri Migrate()'i sonsuza kadar bekletir.
+        var silinen = MigrationKilidi.EskiKilidiTemizle(db);
+        if (silinen > 0)
+            gunluk.LogWarning("Önceki açılıştan kalan migration kilidi silindi ({Sayi} satır).", silinen);
+
         db.Database.Migrate();
         VeriTohumlayici.SorulariTohumla(db);
 
