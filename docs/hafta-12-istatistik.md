@@ -106,6 +106,31 @@ Web'de dosya tarayıcıda oluşturulup indirilir. Masaüstünde "CSV olarak kayd
 
 ## Sözlü sınav hazırlığı
 
+### Ders planındaki sorular
+
+**1. Başarılı eşleşmeyi nasıl tanımladın?**
+Kabul edilen eşleşme isteği. Kabulden sonra iki taraf birbirinin e-postasını görür ve mesajlaşabilir. Kabul oranı = kabul ÷ (kabul + ret); bekleyenler henüz karar olmadığı için paydaya girmez.
+
+**2. Hangi metriği izledin?**
+Toplam kullanıcı (öğrenci ve yönetici ayrı), profili dolu ve anketi tamam öğrenci; gönderilen istek, kabul, ret, bekleyen; kabul oranı; tüm istekler ve başarılı eşleşmeler için ortalama uyum; 5 aralıklı uyum dağılımı; son 12 haftanın istekleri; ilan, açık ilan, başvuru ve başvuru kabul oranı.
+
+**3. Hangi metrikleri neden seçtin?**
+Kabul oranı sistemin işe yarayıp yaramadığını gösterir. İki ortalama uyumun karşılaştırması, uyum skorunun kabulü etkileyip etkilemediğini gösterir. Dağılım, ortalamanın gizlediğini gösterir. Haftalık grafik kullanım eğilimini, profil ve anket sayıları eşleşebilecek kitleyi, ilan metrikleri 11. hafta modülünün kullanımını gösterir.
+
+**4. Görseli hangi veriden ürettin?**
+Ayrı bir istatistik tablosu yok; sayılar mevcut tablolardan her istekte hesaplanır. Uyum yüzdeleri eşleşme ekranlarıyla aynı yerden, `UyumSkoru` önbellek tablosundan gelir; önbellekte olmayan skor hesaplanıp oraya yazılır.
+- **Çubuk grafik:** Uyum yüzdesine göre 5 aralıkta (`[0,20)` … `[80,100]`) gönderilen ve kabul edilen istekler. Uyumu hesaplanamayan istekler bu grafiğe girmez.
+- **Çizgi grafik:** Son 12 haftada gönderilen ve kabul edilen istekler. İstekler gönderildikleri haftaya yazılır; kabul edilenler de o hafta gönderilip sonradan kabul edilenlerdir.
+- **Kurallar:** Y ekseni 0'dan başlar; boş aralık ve haftalar 0 olarak çizilir; eksen başlığı, değer etiketi ve lejant vardır. Bütün değerler 0 ise grafik yerine "Henüz veri yok" yazar.
+
+**5. Yanlış veya eksik veri sonucu nasıl etkiler?**
+- **Payda 0:** Oran ekranda "—" olarak gösterilir (CSV'de boş hücre), "%0" yazılmaz, çünkü "hiç kabul yok" ile "henüz karar yok" farklıdır.
+- **Eksik anket:** Anketi eksik kişinin uyumu 0 sayılsaydı ortalama yapay olarak düşerdi. Bu yüzden ortalamaya ve dağılıma girmez, ayrıca sayılır ve ekranda yazar.
+- **Silinen kayıtlar:** Silinen kullanıcının eşleşmeleri, ilanları ve başvuruları cascade ile silinir. Geri çekilen eşleşme isteği de silindiği için sayılmaz.
+- **Kabul tarihi:** Tutulmadığı için haftalık grafikte kabul, isteğin gönderildiği haftaya yazılır.
+
+### Ek sorular
+
 **1. "Başarılı eşleşme"yi nasıl tanımladın?**
 Kabul edilen eşleşme isteği. Kabulden sonra iki taraf birbirinin iletişim bilgisini görür; uygulamanın amacı burada gerçekleşir. Kabul oranını sonuçlanan isteklerden (kabul + ret) hesapladım; bekleyenler henüz karar değil.
 
@@ -128,6 +153,8 @@ Ekranı yalnızca yönetici görebiliyor; kontrol iş katmanında. Depo ad ve e-
 3. Öğrenci hesabıyla (`ogrenci05@ornek.test`) birkaç istek gönder; diğer öğrenciyle biri kabul, biri ret. Yönetici ekranında **Yenile**: sayılar, oranlar ve grafikler değişir.
 4. **CSV olarak indir** → Excel'de aç: sütunlar ayrı, Türkçe harfler ve "66,7" gibi sayılar doğru.
 5. Öğrenci hesabıyla `/api/yonetim/istatistikler` adresine istek: 403.
+
+**Not (canlı sitede gösterirken):** Canlı sitede örnek hesaplarla (`Demo1234`) giriş kapalıdır; örnek öğrenciler yalnızca listede görünür. Canlıda kendi yönetici hesabını (`Yonetici__Eposta` / `Yonetici__Parola` ile oluşturulan) ve kendi açtığın öğrenci hesaplarını kullan. 1. ve 3. adımlardaki örnek hesaplar yalnızca geliştirme ortamında çalışır.
 
 ## Bilinen sınırlar
 
