@@ -26,6 +26,17 @@
         <a href="." class="reload">Sayfayı yenile</a>
         <span class="dismiss">✕</span>
     </div>
+    <script>
+        // Hafta 12: CSV indirme. Dosya tarayicida olusturulur; sunucuya ikinci bir istek gitmez.
+        window.dosyaKaydet = function (ad, tur, base64) {
+            var a = document.createElement("a");
+            a.href = "data:" + tur + ";base64," + base64;
+            a.download = ad;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        };
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 

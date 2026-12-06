@@ -17,6 +17,7 @@ public sealed class Servisler
     public MesajServisi Mesaj { get; }
     public OneriServisi Oneri { get; }
     public IlanServisi Ilan { get; }
+    public IstatistikServisi Istatistik { get; }
 
     // kuyruk: telefona bildirim gonderen harici kanal (yalnizca API'de). yapayZeka: aciklamali oneri icin
     // dil modeli (yalnizca API'de, anahtar sunucuda). Ikisi de yoksa uygulama yine calisir.
@@ -38,5 +39,6 @@ public sealed class Servisler
         Mesaj = new MesajServisi(new MesajDeposu(db), eslesmeler, Bildirim, Oturum, saat);
         Oneri = new OneriServisi(Adaylar, uyum, Oturum, yapayZeka);
         Ilan = new IlanServisi(new IlanDeposu(db), new IlanBasvuruDeposu(db), new Depo<Profil>(db), uyum, Bildirim, Oturum, saat);
+        Istatistik = new IstatistikServisi(new IstatistikDeposu(db), uyum, Oturum, saat);
     }
 }

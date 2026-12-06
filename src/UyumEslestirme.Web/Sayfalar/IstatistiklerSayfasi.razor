@@ -1,0 +1,94 @@
+@inherits SayfaTabani
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+<SayfaBasligi Baslik="İstatistikler" Aciklama="Eşleşme ve ilan istatistikleri. Yalnızca sayılar gösterilir; ad, e-posta gibi kişisel bilgi yoktur. Başarılı eşleşme: kabul edilen eşleşme isteği." />
+
+<div class="eylemler ust-eylemler">
+    <button class="ikincil" disabled="@Mesgul" @onclick="Yenile">Yenile</button>
+    <button class="birincil" disabled="@(Mesgul || _o is null)" @onclick="CsvIndir">CSV olarak indir</button>
+    @if (_o is not null)
+    {
+        <span class="soluk kucuk">Hesaplama: @Arayuz.Tarih(_o.Olusturma)</span>
+    }
+</div>
+
+<Uyari Hata="@Hata" Bilgi="@Bilgi" />
+
+@if (_o is not null)
+{
+    <h2 class="bolum">Kullanıcılar</h2>
+    <div class="sayaclar">
+        <Sayac Etiket="Toplam kullanıcı" Deger="@_o.Kullanicilar.Toplam.ToString()" Not="@($"{_o.Kullanicilar.Ogrenci} öğrenci, {_o.Kullanicilar.Yonetici} yönetici")" />
+        <Sayac Etiket="Profili dolu öğrenci" Deger="@_o.Kullanicilar.ProfiliDolu.ToString()" Not="@Pay(_o.Kullanicilar.ProfiliDolu, _o.Kullanicilar.Ogrenci)" />
+        <Sayac Etiket="Anketi tamam öğrenci" Deger="@_o.Kullanicilar.AnketiTamam.ToString()" Not="@Pay(_o.Kullanicilar.AnketiTamam, _o.Kullanicilar.Ogrenci)" />
+    </div>
+
+    <h2 class="bolum">Eşleşmeler</h2>
+    <div class="sayaclar">
+        <Sayac Etiket="Gönderilen istek" Deger="@_o.Eslesmeler.Gonderilen.ToString()" Not="@($"{_o.Eslesmeler.Bekleyen} yanıt bekliyor")" />
+        <Sayac Etiket="Başarılı eşleşme (kabul)" Deger="@_o.Eslesmeler.Kabul.ToString()" Not="@($"{_o.Eslesmeler.Red} ret")" />
+        <Sayac Etiket="Kabul oranı" Deger="@IstatistikServisi.YuzdeMetni(_o.Eslesmeler.KabulOrani)" Not="kabul / (kabul + ret)" />
+        <Sayac Etiket="Ortalama uyum" Deger="@IstatistikServisi.YuzdeMetni(_o.Uyum.IstekOrtalamasi)" Not="@($"başarılılarda {IstatistikServisi.YuzdeMetni(_o.Uyum.BasariliOrtalamasi)}")" />
+    </div>
+    @if (_o.Uyum.HesaplanamayanIstek > 0)
+    {
+        <p class="soluk kucuk">@_o.Uyum.HesaplanamayanIstek isteğin uyumu hesaplanamadı (taraflardan biri anketi tamamlamamış); bu istekler ortalamaya ve dağılıma girmez, sayılarda yer alır.</p>
+    }
+
+    <div class="izgara grafikler">
+        <section class="kart">
+            <CubukGrafik Baslik="Uyum yüzdesine göre eşleşme istekleri"
+                         Kategoriler="@_o.UyumDagilimi.Select(a => a.Etiket).ToList()"
+                         Seriler="@([new GrafikSerisi("Gönderilen istek", "seri-1", _o.UyumDagilimi.Select(a => a.Istek).ToList()),
+                                    new GrafikSerisi("Kabul edilen", "seri-2", _o.UyumDagilimi.Select(a => a.Kabul).ToList())])"
+                         XEkseni="Uyum yüzdesi aralığı" YEkseni="İstek sayısı" />
+            <table class="kucuk-tablo">
+                <thead><tr><th>Aralık</th><th>İstek</th><th>Kabul</th><th>Ret</th><th>Kabul oranı</th></tr></thead>
+                <tbody>
+                    @foreach (var a in _o.UyumDagilimi)
+                    {
+                        <tr><td>@a.Etiket</td><td>@a.Istek</td><td>@a.Kabul</td><td>@a.Red</td><td>@IstatistikServisi.YuzdeMetni(a.KabulOrani)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+        <section class="kart">
+            <CizgiGrafik Baslik="Haftalara göre eşleşme istekleri (son 12 hafta)"
+                         Kategoriler="@_o.Haftalik.Select(h => h.HaftaBasi.ToString("dd.MM")).ToList()"
+                         Seriler="@([new GrafikSerisi("Gönderilen istek", "seri-1", _o.Haftalik.Select(h => h.Istek).ToList()),
+                                    new GrafikSerisi("Kabul edilen", "seri-2", _o.Haftalik.Select(h => h.Kabul).ToList())])"
+                         XEkseni="Hafta başı (pazartesi)" YEkseni="İstek sayısı" />
+            <p class="soluk kucuk">İstekler gönderildikleri haftaya göre sayılır; "kabul edilen", o hafta gönderilip sonradan kabul edilenlerdir.</p>
+        </section>
+    </div>
+
+    <h2 class="bolum">İlanlar ve başvurular</h2>
+    <div class="sayaclar">
+        <Sayac Etiket="İlan" Deger="@_o.Ilanlar.Toplam.ToString()" Not="@($"{_o.Ilanlar.Aktif} açık")" />
+        <Sayac Etiket="Başvuru" Deger="@_o.Ilanlar.Basvuru.ToString()" Not="@($"{_o.Ilanlar.Bekleyen} yanıt bekliyor")" />
+        <Sayac Etiket="Kabul edilen başvuru" Deger="@_o.Ilanlar.Kabul.ToString()" Not="@($"{_o.Ilanlar.Red} ret")" />
+        <Sayac Etiket="Başvuru kabul oranı" Deger="@IstatistikServisi.YuzdeMetni(_o.Ilanlar.BasvuruKabulOrani)" Not="kabul / (kabul + ret)" />
+    </div>
+    <p class="soluk kucuk">Geri çekilen (@_o.Ilanlar.GeriCekildi) ve ilan kapandığı için sonuçlanan (@_o.Ilanlar.IlanKapandi) başvurular ilan sahibinin kararı olmadığından orana girmez. "—": paydası 0 olan oran (henüz karar verilmiş kayıt yok).</p>
+}
+
+@code {
+    private IstatistikOzeti? _o;
+
+    protected override Task OnInitializedAsync() => Yenile();
+
+    private Task Yenile() => Dene(async () => _o = await U.Istatistikler());
+
+    private static string Pay(int pay, int payda) => "öğrencilerin " + IstatistikServisi.YuzdeMetni(IstatistikServisi.Oran(pay, payda));
+
+    private async Task CsvIndir()
+    {
+        byte[] dosya = [];
+        if (await Dene(async () => dosya = await U.IstatistikCsv()))
+        {
+            await JS.InvokeVoidAsync("dosyaKaydet", IstatistikServisi.CsvDosyaAdi(DateTime.UtcNow), "text/csv;charset=utf-8", Convert.ToBase64String(dosya));
+            Bilgi = "✓ CSV dosyası indirildi.";
+        }
+    }
+}

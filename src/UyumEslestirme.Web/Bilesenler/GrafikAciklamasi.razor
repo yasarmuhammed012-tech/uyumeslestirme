@@ -1,0 +1,11 @@
+@* Grafik lejanti: her serinin rengi ve adi. *@
+<div class="lejant">
+    @foreach (var s in Seriler)
+    {
+        <span><i class="@s.Sinif"></i>@s.Ad</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GrafikSerisi> Seriler { get; set; } = [];
+}

@@ -80,6 +80,7 @@
                     case Sayfa.Ilanlarim: <IlanlarimSayfasi />; break;
                     case Sayfa.Bildirimler: <BildirimlerSayfasi />; break;
                     case Sayfa.Yonetim: <YonetimSayfasi />; break;
+                    case Sayfa.Istatistikler: <IstatistiklerSayfasi />; break;
                 }
             </main>
         </div>
@@ -87,7 +88,7 @@
 </CascadingValue>
 
 @code {
-    public enum Sayfa { Profil, Anket, Oneriler, Adaylar, Eslesmeler, Ilanlar, Ilanlarim, Bildirimler, Yonetim }
+    public enum Sayfa { Profil, Anket, Oneriler, Adaylar, Eslesmeler, Ilanlar, Ilanlarim, Bildirimler, Yonetim, Istatistikler }
 
     private bool _kayit;
     private string? _girisMesaji;
@@ -113,7 +114,10 @@
         }
         yield return ("Bildirimler", Sayfa.Bildirimler);
         if (U.Rol == Rol.Yonetici)
+        {
             yield return ("Yönetim", Sayfa.Yonetim);
+            yield return ("İstatistikler", Sayfa.Istatistikler);
+        }
     }
 
     private async Task SayfaAc(Sayfa sayfa)

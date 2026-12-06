@@ -101,6 +101,13 @@ public sealed class ApiUygulama(HttpClient http, TimeProvider saat) : IUygulama
     public Task BasvuruGeriCek(int basvuruId) => Gonder(HttpMethod.Delete, $"api/basvurular/{basvuruId}");
 
     public Task<List<KullaniciOzeti>> Kullanicilar() => Al<List<KullaniciOzeti>>("api/yonetim/kullanicilar")!;
+    public Task<IstatistikOzeti> Istatistikler() => Al<IstatistikOzeti>("api/yonetim/istatistikler")!;
+
+    public async Task<byte[]> IstatistikCsv()
+    {
+        using var yanit = await Istek(new HttpRequestMessage(HttpMethod.Get, "api/yonetim/istatistikler/csv"));
+        return await yanit.Content.ReadAsByteArrayAsync();
+    }
 
     private sealed record OkunmamisYaniti(int Sayi);
 

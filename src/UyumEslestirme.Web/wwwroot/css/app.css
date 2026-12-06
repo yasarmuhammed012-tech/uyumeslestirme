@@ -339,3 +339,33 @@ tr:last-child td { border-bottom: none; }
     .basvuru-satir { flex-wrap: wrap; }
     .filtre label, .filtre label.dar { min-width: 0; flex: 1 1 140px; }
 }
+
+/* Hafta 12: istatistikler ve grafikler */
+.ust-eylemler { margin-bottom: 8px; }
+.sayaclar { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.sayac { display: flex; flex-direction: column; gap: 4px; margin-bottom: 0; padding: 16px 18px; }
+.sayac-etiket { font-size: 13px; font-weight: 600; color: var(--soluk); }
+.sayac-deger { font-size: 26px; color: var(--metin); }
+.grafikler { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.grafik { margin: 0 0 10px; }
+.grafik figcaption { font-weight: 600; margin-bottom: 8px; }
+.grafik svg { width: 100%; height: auto; display: block; }
+.grafik .bos { margin: 12px 0; }
+.izgara-cizgi { stroke: var(--kenar); stroke-width: 1; }
+.eksen { stroke: var(--soluk); stroke-width: 1.2; }
+.eksen-yazi { font-size: 12px; fill: var(--soluk); }
+.eksen-baslik { font-size: 12px; font-weight: 600; fill: var(--metin); }
+.deger-yazi { font-size: 11px; fill: var(--metin); }
+.seri-1 { fill: var(--birincil); stroke: var(--birincil); }
+.seri-2 { fill: var(--basari); stroke: var(--basari); }
+polyline.cizgi { fill: none; stroke-width: 2.5; }
+.lejant { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--soluk); }
+.lejant span { display: inline-flex; align-items: center; gap: 6px; }
+.lejant i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lejant i.seri-1 { background: var(--birincil); }
+.lejant i.seri-2 { background: var(--basari); }
+.kucuk-tablo { margin-top: 12px; font-size: 13px; }
+.kucuk-tablo th, .kucuk-tablo td { padding: 6px 10px; }
+@media (max-width: 1000px) {
+    .grafikler { grid-template-columns: 1fr; }
+}

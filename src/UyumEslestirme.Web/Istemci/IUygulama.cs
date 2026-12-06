@@ -55,6 +55,8 @@ public interface IUygulama
     Task BasvuruGeriCek(int basvuruId);
 
     Task<List<KullaniciOzeti>> Kullanicilar();
+    Task<IstatistikOzeti> Istatistikler();
+    Task<byte[]> IstatistikCsv();
 }
 
 public sealed class YerelUygulama(Servisler s) : IUygulama
@@ -106,6 +108,8 @@ public sealed class YerelUygulama(Servisler s) : IUygulama
     public Task BasvuruGeriCek(int basvuruId) => Yap(() => s.Ilan.GeriCek(basvuruId));
 
     public Task<List<KullaniciOzeti>> Kullanicilar() => Al(s.Yonetim.KullanicilariListele);
+    public Task<IstatistikOzeti> Istatistikler() => Al(s.Istatistik.Hesapla);
+    public Task<byte[]> IstatistikCsv() => Al(s.Istatistik.CsvOlustur);
 
     private static Task Yap(Action islem)
     {

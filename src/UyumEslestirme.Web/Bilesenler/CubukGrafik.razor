@@ -1,0 +1,72 @@
+@* Gruplu cubuk grafik (SVG). Her kategori icin her seriden bir cubuk; degerler cubugun ustunde yazar. *@
+@using static UyumEslestirme.Web.Bilesenler.GrafikOlcegi
+
+<figure class="grafik">
+    <figcaption>@Baslik</figcaption>
+    @if (VeriYok)
+    {
+        <div class="bos">Henüz veri yok.</div>
+    }
+    else
+    {
+        var (ust, adim) = Hesapla(Seriler.SelectMany(s => s.Degerler).DefaultIfEmpty(0).Max());
+        var grupGenislik = CizimGenislik / Kategoriler.Count;
+        var cubukGenislik = Math.Min(36, grupGenislik * 0.7 / Seriler.Count);
+        <svg viewBox="0 0 @Genislik @Yukseklik" role="img" aria-label="@AciklamaMetni(ust)">
+            @for (var d = 0; d <= ust; d += adim)
+            {
+                var y = Y(d, ust);
+                <g>
+                    <line class="izgara-cizgi" x1="@S(Sol)" x2="@S(Sol + CizimGenislik)" y1="@S(y)" y2="@S(y)" />
+                    <text class="eksen-yazi" x="@S(Sol - 8)" y="@S(y + 4)" text-anchor="end">@d</text>
+                </g>
+            }
+            <line class="eksen" x1="@S(Sol)" x2="@S(Sol)" y1="@S(Ust)" y2="@S(Ust + CizimYukseklik)" />
+            <line class="eksen" x1="@S(Sol)" x2="@S(Sol + CizimGenislik)" y1="@S(Ust + CizimYukseklik)" y2="@S(Ust + CizimYukseklik)" />
+
+            @for (var k = 0; k < Kategoriler.Count; k++)
+            {
+                var merkez = Sol + grupGenislik * (k + 0.5);
+                var bas = merkez - cubukGenislik * Seriler.Count / 2;
+                @for (var s = 0; s < Seriler.Count; s++)
+                {
+                    var deger = Seriler[s].Degerler[k];
+                    var y = Y(deger, ust);
+                    var x = bas + s * cubukGenislik;
+                    <g>
+                        <rect class="@Seriler[s].Sinif" x="@S(x + 1)" y="@S(y)" width="@S(cubukGenislik - 2)" height="@S(Ust + CizimYukseklik - y)" rx="2">
+                            <title>@Kategoriler[k] · @Seriler[s].Ad: @deger</title>
+                        </rect>
+                        <text class="deger-yazi" x="@S(x + cubukGenislik / 2)" y="@S(y - 5)" text-anchor="middle">@deger</text>
+                    </g>
+                }
+                <g>
+                    <text class="eksen-yazi" x="@S(merkez)" y="@S(Ust + CizimYukseklik + 18)" text-anchor="middle">@Kategoriler[k]</text>
+                </g>
+            }
+
+            <text class="eksen-baslik" x="@S(Sol + CizimGenislik / 2)" y="@S(Yukseklik - 6)" text-anchor="middle">@XEkseni</text>
+            <text class="eksen-baslik" transform="translate(14 @S(Ust + CizimYukseklik / 2)) rotate(-90)" text-anchor="middle">@YEkseni</text>
+        </svg>
+        <GrafikAciklamasi Seriler="Seriler" />
+    }
+</figure>
+
+@code {
+    private const double Genislik = 640, Yukseklik = 300, Sol = 56, Ust = 20, Sag = 16, Alt = 56;
+    private const double CizimGenislik = Genislik - Sol - Sag, CizimYukseklik = Yukseklik - Ust - Alt;
+
+    [Parameter, EditorRequired] public string Baslik { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<string> Kategoriler { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<GrafikSerisi> Seriler { get; set; } = [];
+    [Parameter] public string XEkseni { get; set; } = "";
+    [Parameter] public string YEkseni { get; set; } = "";
+
+    // Tum degerler 0 ise grafik yerine "henuz veri yok": bos eksenler bilgi vermez.
+    private bool VeriYok => Kategoriler.Count == 0 || Seriler.Count == 0 || Seriler.All(s => s.Degerler.All(d => d == 0));
+
+    private static double Y(int deger, int ust) => Ust + CizimYukseklik * (1 - (double)deger / ust);
+
+    private string AciklamaMetni(int ust) => $"{Baslik}. " + string.Join("; ", Kategoriler.Select((k, i) =>
+        $"{k}: " + string.Join(", ", Seriler.Select(s => $"{s.Ad} {s.Degerler[i]}"))));
+}

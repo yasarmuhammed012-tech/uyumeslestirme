@@ -1,0 +1,15 @@
+@* Istatistik sayaci: etiket, buyuk deger ve kisa aciklama. *@
+<div class="kart sayac">
+    <span class="sayac-etiket">@Etiket</span>
+    <b class="sayac-deger">@Deger</b>
+    @if (Not is not null)
+    {
+        <span class="soluk kucuk">@Not</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Etiket { get; set; } = "";
+    [Parameter, EditorRequired] public string Deger { get; set; } = "";
+    [Parameter] public string? Not { get; set; }
+}

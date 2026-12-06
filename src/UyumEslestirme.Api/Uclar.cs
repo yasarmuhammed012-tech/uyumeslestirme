@@ -210,5 +210,11 @@ public static class Uclar
         var yonetim = api.MapGroup("/yonetim").RequireAuthorization(p => p.RequireRole(nameof(Rol.Yonetici)));
 
         yonetim.MapGet("/kullanicilar", (Servisler s) => s.Yonetim.KullanicilariListele());
+
+        // Hafta 12: eslesme istatistikleri (yalnizca sayilar) ve CSV olarak indirme.
+        yonetim.MapGet("/istatistikler", (Servisler s) => s.Istatistik.Hesapla());
+
+        yonetim.MapGet("/istatistikler/csv", (Servisler s, TimeProvider saat) =>
+            Results.File(s.Istatistik.CsvOlustur(), "text/csv; charset=utf-8", IstatistikServisi.CsvDosyaAdi(saat.GetUtcNow().UtcDateTime)));
     }
 }

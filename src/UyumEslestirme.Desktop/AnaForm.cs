@@ -63,7 +63,11 @@ public sealed class AnaForm : Form
 
         // Menude gizlemek yalnizca kolayliktir; asil yetki kontrolu YonetimServisi icindedir.
         if (oturum.Rol == Rol.Yonetici)
+        {
             SayfaEkle("Yönetim", new YonetimSekmesi(servisler.Yonetim));
+            var istatistik = new IstatistikSekmesi(servisler.Istatistik);
+            SayfaEkle("İstatistikler", istatistik, istatistik.Yenile);
+        }
 
         _sayfaAcicilari[0]();
 

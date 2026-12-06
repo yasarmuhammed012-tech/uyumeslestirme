@@ -266,3 +266,39 @@ public class AnketDeposu(UygulamaDbContext db) : Depo<AnketSorusu>(db)
         Db.SaveChanges();
     }
 }
+
+// Hafta 12: istatistikler icin yalnizca sayilar ve kimlik/durum izdusumleri. Ad, e-posta gibi kisisel
+// alanlar hic sorgulanmaz. Iliskiler veritabaninda cascade silindigi icin silinmis kullanicinin
+// eslesme, ilan ve basvurulari da kalmaz; sayilar her zaman var olan kayitlardan uretilir.
+public sealed record KullaniciIstatistigi(int Id, Rol Rol, bool ProfilVar);
+
+public sealed record EslesmeIstatistigi(int GonderenId, int AliciId, EslesmeDurumu Durum, DateTime Tarih);
+
+public class IstatistikDeposu(UygulamaDbContext db)
+{
+    public List<KullaniciIstatistigi> Kullanicilar() =>
+        db.Kullanicilar.AsNoTracking()
+            .Select(k => new KullaniciIstatistigi(k.Id, k.Rol, k.Profil != null))
+            .ToList();
+
+    public List<EslesmeIstatistigi> Eslesmeler() =>
+        db.Eslesmeler.AsNoTracking()
+            .Select(e => new EslesmeIstatistigi(e.GonderenId, e.AliciId, e.Durum, e.OlusturmaTarihi))
+            .ToList();
+
+    // Kullanici kimligine gore anket cevaplari (uyum hesabi icin; tek sorgu).
+    public Dictionary<int, Dictionary<int, AnketCevabi>> TumCevaplar() =>
+        db.AnketCevaplari.AsNoTracking()
+            .ToList()
+            .GroupBy(c => c.KullaniciId)
+            .ToDictionary(g => g.Key, g => g.ToDictionary(c => c.SoruId));
+
+    public (int Toplam, int Aktif) IlanSayilari() =>
+        (db.Ilanlar.Count(), db.Ilanlar.Count(i => i.Aktif));
+
+    public Dictionary<BasvuruDurumu, int> BasvuruDurumlari() =>
+        db.IlanBasvurulari.AsNoTracking()
+            .GroupBy(b => b.Durum)
+            .Select(g => new { g.Key, Sayi = g.Count() })
+            .ToDictionary(x => x.Key, x => x.Sayi);
+}
