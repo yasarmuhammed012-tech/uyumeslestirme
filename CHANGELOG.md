@@ -2,6 +2,24 @@
 
 Sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar. Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir.
 
+## [0.4.0] - 2026-12-06
+
+12. haftanın modülü: raporlama ve eşleşme istatistikleri.
+
+### Eklendi
+
+- **İstatistikler (Hafta 12, yalnızca yönetici):** Toplam kullanıcı, profili dolu ve anketi tamam öğrenci; gönderilen eşleşme isteği, kabul (başarılı eşleşme), ret, kabul oranı; ortalama uyum (tüm istekler ve başarılı eşleşmeler); uyum aralıklarına göre dağılım; son 12 haftanın istekleri; ilan, başvuru ve başvuru kabul oranı. Masaüstü, web ve API aynı `IstatistikServisi`ni kullanır.
+- **Grafikler:** Uyum dağılımı için çubuk, haftalık istekler için çizgi grafik (web: SVG, masaüstü: GDI+). Y ekseni 0'dan başlar, eksen başlıkları ve lejant vardır; veri yoksa "Henüz veri yok".
+- **CSV:** İstatistikleri indirme (UTF-8 BOM, `;` ayıraç, ondalık virgül; Türkçe Excel'de doğru açılır).
+- **API:** `GET /api/yonetim/istatistikler`, `GET /api/yonetim/istatistikler/csv`.
+- **Testler:** 46 metrik, eksik veri, yetki ve CSV testi; 3 API testi.
+
+### Notlar
+
+- Paydası 0 olan oranlar ve boş ortalamalar hesaplanmaz ("—", CSV'de boş hücre). Anketi eksik kişilerin istekleri ortalamaya ve dağılıma girmez, ayrıca sayılır.
+- İstatistiklerde yalnızca sayılar vardır; ad, e-posta veya kullanıcı kimliği yoktur.
+- Yeni tablo veya migration yok.
+
 ## [0.3.1] - 2026-12-04
 
 Açılış düzeltmesi. Kod değişikliği yalnızca sunucunun açılış adımında; veritabanı şeması değişmedi.

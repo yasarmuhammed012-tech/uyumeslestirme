@@ -6,7 +6,7 @@
 
 **Tarayıcıda dene (demo):** https://yasarmuhammed012-tech.github.io/uyumeslestirme/
 
-**Güncel sürüm:** `v0.3.1` ([değişiklikler](CHANGELOG.md))
+**Güncel sürüm:** `v0.4.0` ([değişiklikler](CHANGELOG.md))
 
 ## Teknoloji
 
@@ -55,7 +55,7 @@ Yalnızca Windows'ta çalışır:
 dotnet run --project src/UyumEslestirme.Desktop
 ```
 
-Veritabanı ilk açılışta yerel klasörde oluşur. Debug derlemesinde aynı demo hesaplar eklenir. Masaüstünde Bildirimler, Mesajlar ve Önerilenler ekranları henüz yoktur; İlanlar ve İlanlarım ekranları vardır.
+Veritabanı ilk açılışta yerel klasörde oluşur. Debug derlemesinde aynı demo hesaplar eklenir. Masaüstünde Bildirimler, Mesajlar ve Önerilenler ekranları henüz yoktur; İlanlar, İlanlarım ve (yönetici için) İstatistikler ekranları vardır.
 
 ### Web demosu (GitHub Pages)
 
@@ -102,6 +102,7 @@ docs/                       ER diyagramı, mimari ve haftalık notlar
 - [Hafta 9: Bildirim (harici API) ve gerçek veritabanı ile giriş](docs/hafta-9-bildirim.md)
 - [Hafta 10: Açıklamalı uyum önerisi (yapay zekâ)](docs/hafta-10-aciklamali-oneri.md)
 - [Hafta 11: İlan (oda/ev) modülü ve başvuru akışı](docs/hafta-11-ilan.md)
+- [Hafta 12: Raporlama: eşleşme istatistikleri](docs/hafta-12-istatistik.md)
 - [Uyum skoru hesabı](docs/uyum-skoru.md)
 - [Değişiklik günlüğü](CHANGELOG.md)
 - [Haftalık raporlar ve AI kullanım günlükleri](raporlar/)
@@ -117,3 +118,4 @@ docs/                       ER diyagramı, mimari ve haftalık notlar
 - [x] Hafta 9: Bildirim entegrasyonu (ntfy), mesajlaşma, web arayüzünün sunucu ve veritabanına bağlanması
 - [x] Hafta 10: Açıklamalı uyum önerisi (skor + Claude, çıktı doğrulama), sürüm `v0.2.0`
 - [x] Hafta 11: İlan (oda/ev) modülü: oluşturma, düzenleme, kapatma, arama/filtre, başvuru ve yanıt akışı, sürüm `v0.3.0` (açılış düzeltmesi `v0.3.1`)
+- [x] Hafta 12: Raporlama: eşleşme istatistikleri, grafikler ve CSV (yalnızca yönetici), sürüm `v0.4.0`
