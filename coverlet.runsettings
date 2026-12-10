@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hafta 13: kod kapsami (coverlet). Test projeleri ve EF'nin urettigi migration kodu olcume girmez. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[UyumEslestirme.*]*</Include>
+          <Exclude>[UyumEslestirme.Tests]*,[UyumEslestirme.Api.Tests]*,[UyumEslestirme.Data]UyumEslestirme.Data.Migrations.*</Exclude>
+          <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

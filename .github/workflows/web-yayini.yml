@@ -23,10 +23,23 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      # Hafta 13: testler kod kapsamiyla (coverlet) calisir; kapsam katman (derleme) bazinda raporlanir.
       - name: Testler
         run: |
-          dotnet test tests/UyumEslestirme.Tests
-          dotnet test tests/UyumEslestirme.Api.Tests
+          dotnet test tests/UyumEslestirme.Tests --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory kapsam --logger trx
+          dotnet test tests/UyumEslestirme.Api.Tests --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory kapsam --logger trx
+      - name: Kapsam raporu
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"kapsam/**/coverage.cobertura.xml" -targetdir:kapsam-raporu -reporttypes:"TextSummary;MarkdownSummaryGithub;Html"
+          cat kapsam-raporu/Summary.txt
+          cat kapsam-raporu/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kapsam-raporu
+          path: |
+            kapsam-raporu
+            kapsam/*.trx
       - name: Web surumunu yayinla
         run: dotnet publish src/UyumEslestirme.Web -c Release -o cikti
       - name: Pages dosyalari
