@@ -19,3 +19,4 @@ AI günlüklerinde doğrulamayı kimin yaptığı açıkça yazılıdır. "Açı
 | [10](hafta-10) | Açıklamalı uyum önerisi (skor + yapay zekâ, çıktı doğrulama), `v0.2.0` | `cdd2cdd`, `c3d31e1` |
 | [11](hafta-11) | İlan (oda/ev) modülü: oluşturma, düzenleme, kapatma, arama/filtre, başvuru akışı, `v0.3.0`; açılış düzeltmesi `v0.3.1` | `f0f879a`, `e451222`, `5abe195` |
 | [12](hafta-12) | Raporlama: eşleşme istatistikleri, grafikler, CSV, `v0.4.0` | `cdfd03b` |
+| [13](hafta-13) | Test ve hata ayıklama: sınır/hata testleri, kod kapsamı, düzeltilen hatalar, `v0.4.1` | `65b9799`, `ff048f7` |

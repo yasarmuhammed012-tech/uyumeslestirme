@@ -6,7 +6,7 @@
 
 **Tarayıcıda dene (demo):** https://yasarmuhammed012-tech.github.io/uyumeslestirme/
 
-**Güncel sürüm:** `v0.4.0` ([değişiklikler](CHANGELOG.md))
+**Güncel sürüm:** `v0.4.1` ([değişiklikler](CHANGELOG.md))
 
 ## Teknoloji
 
@@ -72,7 +72,12 @@ Arayüz açılışta `/api/saglik` adresini dener: sunucu varsa sunucu modunda, 
 ```powershell
 dotnet test tests/UyumEslestirme.Tests
 dotnet test tests/UyumEslestirme.Api.Tests
+
+# Kod kapsamıyla (coverlet); sonuç kapsam/**/coverage.cobertura.xml
+dotnet test tests/UyumEslestirme.Tests --settings coverlet.runsettings --collect:"XPlat Code Coverage" --results-directory kapsam
 ```
+
+GitHub Actions her çalıştırmada test sonuçlarını ve HTML kapsam raporunu `kapsam-raporu` artefaktı olarak saklar. Son durum: 309 test, iş katmanında %95,7 satır kapsamı ([ayrıntı](docs/hafta-13-test.md)).
 
 ## Proje yapısı
 
@@ -103,6 +108,7 @@ docs/                       ER diyagramı, mimari ve haftalık notlar
 - [Hafta 10: Açıklamalı uyum önerisi (yapay zekâ)](docs/hafta-10-aciklamali-oneri.md)
 - [Hafta 11: İlan (oda/ev) modülü ve başvuru akışı](docs/hafta-11-ilan.md)
 - [Hafta 12: Raporlama: eşleşme istatistikleri](docs/hafta-12-istatistik.md)
+- [Hafta 13: Test ve hata ayıklama (kapsam, düzeltilen hatalar)](docs/hafta-13-test.md)
 - [Uyum skoru hesabı](docs/uyum-skoru.md)
 - [Değişiklik günlüğü](CHANGELOG.md)
 - [Haftalık raporlar ve AI kullanım günlükleri](raporlar/)
@@ -119,3 +125,4 @@ docs/                       ER diyagramı, mimari ve haftalık notlar
 - [x] Hafta 10: Açıklamalı uyum önerisi (skor + Claude, çıktı doğrulama), sürüm `v0.2.0`
 - [x] Hafta 11: İlan (oda/ev) modülü: oluşturma, düzenleme, kapatma, arama/filtre, başvuru ve yanıt akışı, sürüm `v0.3.0` (açılış düzeltmesi `v0.3.1`)
 - [x] Hafta 12: Raporlama: eşleşme istatistikleri, grafikler ve CSV (yalnızca yönetici), sürüm `v0.4.0`
+- [x] Hafta 13: Test ve hata ayıklama: 47 yeni test (toplam 309), kod kapsamı, iki eşzamanlılık hatası düzeltildi, sürüm `v0.4.1`

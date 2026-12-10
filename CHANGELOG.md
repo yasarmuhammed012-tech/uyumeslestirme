@@ -2,6 +2,25 @@
 
 Sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kuralına uyar. Her sürüm Git'te `vX.Y.Z` etiketiyle işaretlenir.
 
+## [0.4.1] - 2026-12-10
+
+13. hafta: test ve hata ayıklama. Yeni testlerin bulduğu iki eşzamanlılık hatası düzeltildi.
+
+### Düzeltildi
+
+- İki kişi aynı anda birbirine eşleşme isteği gönderirse A→B ve B→A kayıtları birlikte oluşabiliyordu; mesajlaşma izni rastgele verilebilir veya reddedilebilirdi. Artık iki kişi arasında yönden bağımsız tek kayıt olabiliyor (migration `EslesmeCiftBenzersiz`; önceden oluşmuş ters çiftlerden biri, kabul edilen veya önce gönderilen kalacak biçimde, silinir).
+- Aynı çiftin uyum skoru iki istekte aynı anda hesaplanınca ikinci istek 409 ile düşüyordu; artık ikinci kayıt atlanıyor.
+
+### Güvenlik
+
+- 10.12.2026'da yayınlanan iki yüksek önemli açık (GHSA-jhxf-6qff-p2jg, GHSA-rqwp-67g9-2w53) derlemeyi kırıyordu: Blazor paketleri ve `Microsoft.Bcl.Cryptography` 10.0.16'ya güncellendi.
+
+### Eklendi
+
+- 47 sınır ve hata senaryosu testi (toplam 309), üç regresyon testi.
+- GitHub Actions'ta kod kapsamı (coverlet + ReportGenerator) ve test sonuç dosyaları (`kapsam-raporu` artefaktı). Kapsam: iş katmanı %95,7, veri %97,1, API %89,4.
+- `docs/hafta-13-test.md`: test piramidi, kapsam, düzeltilen hatalar listesi, adım adım ayıklama örneği, bilinen sınırlar.
+
 ## [0.4.0] - 2026-12-06
 
 12. haftanın modülü: raporlama ve eşleşme istatistikleri.
