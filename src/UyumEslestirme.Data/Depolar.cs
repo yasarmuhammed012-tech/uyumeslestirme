@@ -78,10 +78,24 @@ public class UyumSkoruDeposu(UygulamaDbContext db) : Depo<UyumSkoru>(db)
             .FirstOrDefault(s => s.KullaniciAId == kucuk && s.KullaniciBId == buyuk);
     }
 
+    // Ayni ciftin skoru iki istekte ayni anda hesaplanabilir (iki kullanici ayni anda listeyi acarsa).
+    // Ikinci kayit benzersiz indekse takilir; skor ayni formulden geldigi icin bu bir hata degildir:
+    // kayit atlanir ve baglam kullanilabilir kalir. Baska bir veritabani hatasi yine firlatilir.
     public void Kaydet(int a, int b, double skor, DateTime simdi)
     {
         var (kucuk, buyuk) = Sirala(a, b);
-        Ekle(new UyumSkoru { KullaniciAId = kucuk, KullaniciBId = buyuk, Skor = skor, HesaplamaTarihi = simdi });
+        var kayit = new UyumSkoru { KullaniciAId = kucuk, KullaniciBId = buyuk, Skor = skor, HesaplamaTarihi = simdi };
+        Db.UyumSkorlari.Add(kayit);
+        try
+        {
+            Db.SaveChanges();
+        }
+        catch (DbUpdateException)
+        {
+            Db.Entry(kayit).State = EntityState.Detached;
+            if (Bul(kucuk, buyuk) is null)
+                throw;
+        }
     }
 
     // Tabloda her cift tek satirdir ve kucuk kimlik her zaman A tarafindadir (CHECK kisiti).
